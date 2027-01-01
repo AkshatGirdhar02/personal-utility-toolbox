@@ -66,3 +66,10 @@ body .main{max-width:1120px;padding-bottom:32px}
 #reportFrameWrap.waiting-frame{position:absolute;left:16px;right:16px;top:0;height:1px;opacity:0;pointer-events:none;overflow:hidden}
 #reportFrameWrap.waiting-frame iframe{pointer-events:none}
 @media(max-width:700px){html{scroll-padding-bottom:80px}.mobile-rail button{min-height:48px}}
+
+/* Installation availability is separate from cache readiness. */
+.install-state{margin:10px 0;color:var(--muted);font-size:13px;line-height:1.45}
+.install-guide{margin:12px 0;padding:15px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.install-guide-head{display:flex;align-items:center;gap:10px}.install-guide-head img{border-radius:11px;flex:none}.install-guide-head h3{margin:0;font-size:16px}.install-guide-head p{margin:3px 0 0}.install-guide-head button{margin-left:auto;width:34px;height:34px;font-size:22px;padding:0}
+.install-steps{padding-left:1.5em;line-height:1.55}.install-steps li{padding:4px 0}.install-steps li::marker{font-weight:700;color:var(--green)}
+.install-guide .hint{line-height:1.5;overflow-wrap:anywhere}.install-guide strong{color:var(--green)}

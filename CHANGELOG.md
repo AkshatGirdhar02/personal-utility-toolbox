@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.2 — Install app discoverability
+
+- Keep Install app visible in the browser on Home, in offline setup, and in settings. Use the native prompt when available; show platform-specific instructions otherwise.
+- Handle dismissed prompts and installed standalone mode; preserve existing app identity, tool functionality and user data.
+
 ## 1.5.1 — Offline setup reliability
 
 - Retain verified downloads if initial setup or an update is interrupted; retry resumes the same cache.

@@ -1,15 +1,47 @@
 
 (()=>{"use strict";
 const status=document.getElementById("pwaStatus"),progress=document.getElementById("pwaProgress"),retry=document.getElementById("pwaRetry"),install=document.getElementById("pwaInstall"),check=document.getElementById("pwaCheck"),apply=document.getElementById("pwaApply"),banner=document.getElementById("toolboxUpdateBanner"),updateStatus=document.getElementById("pwaUpdateStatus");
-let promptEvent=null,registration=null,applying=false,watched=new WeakSet(),controlled=!!navigator.serviceWorker?.controller;
+let promptEvent=window.toolboxEarlyInstallPrompt||null,registration=null,applying=false,watched=new WeakSet(),controlled=!!navigator.serviceWorker?.controller;
 function failed(message){status.textContent=message;retry.hidden=false}
 function ready(){status.textContent="Offline ready — all application resources are cached. You can now disconnect.";progress.value=100;retry.hidden=true}
 function offer(){apply.hidden=false;banner.hidden=false;updateStatus.textContent="New version ready. Save your current work, then apply the update."}
 function watch(worker){if(!worker||watched.has(worker))return;watched.add(worker);worker.addEventListener("statechange",()=>{if(worker.state==="installed"&&navigator.serviceWorker.controller)offer();if(worker.state==="redundant"&&registration?.installing!==worker)updateStatus.textContent="Update download was interrupted. You can check again later."})}
 function applyUpdate(){if(!confirm("Save or download any work in progress before updating. Reload Toolbox now?"))return;if(!registration?.waiting){location.reload();return}applying=true;registration.waiting.postMessage({type:"activate-update"})}
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();promptEvent=e;install.hidden=false});
-install.onclick=async()=>{if(promptEvent){await promptEvent.prompt();promptEvent=null;install.hidden=true}};
-window.addEventListener("appinstalled",()=>install.hidden=true);
+// Installation is independent of offline resource preparation. Native prompts are optional.
+const $=id=>document.getElementById(id),installHero=$("installHero"),installSettings=$("installSettings"),guide=$("pwaInstallGuide"),installState=$("pwaInstallState"),closeGuide=$("pwaInstallClose");
+const standaloneMode=matchMedia("(display-mode: standalone)"),minimalMode=matchMedia("(display-mode: minimal-ui)"),overlayMode=matchMedia("(display-mode: window-controls-overlay)");
+const ua=navigator.userAgent||"",isIOS=/iPad|iPhone|iPod/i.test(ua)||(/Macintosh|MacIntel/i.test(ua+" "+navigator.platform)&&navigator.maxTouchPoints>1),isAndroid=/Android/i.test(ua);
+let confirmedInstalled=false,promptInFlight=false,accepted=false;
+const inApp=()=>navigator.standalone===true||standaloneMode.matches||minimalMode.matches||overlayMode.matches;
+function dismissGuide(){guide.hidden=true;install.setAttribute("aria-expanded","false")}
+function syncInstall(){
+ const installed=inApp()||confirmedInstalled;
+ [install,installHero,installSettings].forEach(b=>{if(b){b.hidden=installed;b.disabled=promptInFlight}});
+ if(installed){dismissGuide();installState.textContent=inApp()?"✓ Toolbox is running as an installed app.":"✓ Toolbox was installed. Open it from your home screen or launcher.";return;}
+ installState.textContent=accepted?"Installation was accepted. Look for Toolbox on your home screen or launcher.":isIOS?"Add Toolbox using your browser's Share menu. Tap Install app for the steps.":promptEvent?"Ready to install. Tap Install app to open your browser's installation prompt.":"Tap Install app for the installation steps on this device.";
+}
+function steps(title,subtitle,items,tip){
+ $("pwaInstallTitle").textContent=title;$("pwaInstallSubtitle").textContent=subtitle;$("pwaInstallSteps").replaceChildren(...items.map(str=>{const li=document.createElement("li");li.textContent=str;return li}));$("pwaInstallTip").textContent=tip;guide.hidden=false;install.setAttribute("aria-expanded","true");
+}
+function showInstallGuide(){
+ if(isIOS)steps("Install on iPhone or iPad","Safari installation guide",["Open Toolbox in Safari (not inside another app's browser).","Tap Share (the square with an upward arrow). If hidden, open the Page Menu or More menu, then Share.","Scroll down and tap Add to Home Screen. If available, turn on Open as Web App.","Tap Add. Open the new Toolbox icon from your Home Screen."],"If Add to Home Screen is missing, use Edit Actions in the Share menu to make it visible.");
+ else if(isAndroid)steps("Install on Android","Chrome installation guide",["Open this Toolbox link in Chrome.","Tap the three-dot menu beside the address bar.","Choose Install app, Install and create shortcut, or Add to Home screen. Select Install if offered.","Confirm, then launch Toolbox from your home screen or app drawer."],"If the app is already installed, use its existing icon. If only a shortcut is offered, Chrome may not yet have made a native installation available.");
+ else steps("Install Toolbox on this device","Browser installation guide",["Open Toolbox in Chrome or Edge, or Safari on your Apple device.","Look for an install icon in the address bar or an Install app / Apps option in the browser menu.","Confirm the installation or add the website to your home screen if that is the available option."],"If you are using a private window or an in-app browser, open the link in your regular browser. Some browsers only support shortcuts.");
+ guide.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});
+}
+function routeInstall(){if($("home").hidden){document.querySelector('nav button[data-section="home"]').click();}$("pwaSetup").scrollIntoView({behavior:"smooth",block:"start"});requestInstall()}
+async function requestInstall(){
+ if(inApp()||confirmedInstalled||promptInFlight)return;
+ const nativePrompt=promptEvent;
+ if(!nativePrompt){showInstallGuide();return;}
+ promptEvent=null;window.toolboxEarlyInstallPrompt=null;promptInFlight=true;dismissGuide();syncInstall();
+ try{const result=await nativePrompt.prompt();const choice=result?.outcome?result:await nativePrompt.userChoice;if(choice?.outcome==="accepted"){accepted=true;syncInstall()}else showInstallGuide()}
+ catch{showInstallGuide()}finally{promptInFlight=false;syncInstall()}
+}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();if(!inApp()&&!confirmedInstalled){promptEvent=e;accepted=false;syncInstall()}});
+window.addEventListener("appinstalled",()=>{confirmedInstalled=true;promptEvent=null;window.toolboxEarlyInstallPrompt=null;syncInstall()});
+for(const media of [standaloneMode,minimalMode,overlayMode]){if(media.addEventListener)media.addEventListener("change",syncInstall);else media.addListener?.(syncInstall)}
+install.onclick=requestInstall;installHero.onclick=routeInstall;installSettings.onclick=routeInstall;closeGuide.onclick=()=>{dismissGuide();install.focus({preventScroll:true})};syncInstall();
 document.getElementById("toolboxUpdateLater").onclick=()=>banner.hidden=true;
 document.getElementById("toolboxUpdateNow").onclick=apply.onclick=applyUpdate;
 navigator.serviceWorker?.addEventListener("controllerchange",()=>{if(applying){location.reload();return}if(controlled){offer();updateStatus.textContent="A newer version is active. Save work and reopen to see the changes."}else controlled=true});
@@ -17,7 +49,7 @@ navigator.serviceWorker?.addEventListener("message",e=>{const d=e.data;if(d.type
 async function setup(repair=false){
  retry.hidden=true;if(!("serviceWorker" in navigator)){failed("Offline installation needs HTTPS in a supported browser.");return}
  status.textContent="Checking offline resources. First setup may download around 95 MB.";
- try{registration=await navigator.serviceWorker.register("./sw.js");registration.addEventListener("updatefound",()=>watch(registration.installing));watch(registration.installing);if(registration.waiting)offer();if(registration.active)registration.active.postMessage({type:repair?"repair":"status"});else navigator.serviceWorker.ready.then(reg=>reg.active?.postMessage({type:"status"}));registration.update().catch(()=>{})}catch(e){failed("Offline setup could not start. Reconnect and retry.")}
+ try{registration=await navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"});registration.addEventListener("updatefound",()=>watch(registration.installing));watch(registration.installing);if(registration.waiting)offer();if(registration.active)registration.active.postMessage({type:repair?"repair":"status"});else navigator.serviceWorker.ready.then(reg=>reg.active?.postMessage({type:"status"}));registration.update().catch(()=>{})}catch(e){failed("Offline setup could not start. Reconnect and retry.")}
 }
 async function checkUpdate(){if(!registration||!navigator.onLine){updateStatus.textContent="Connect to the internet to check for updates.";return}check.disabled=true;updateStatus.textContent="Checking for updates…";try{await registration.update();watch(registration.installing);if(registration.waiting)offer();else if(registration.installing)updateStatus.textContent="Downloading update…";else updateStatus.textContent="You have the latest available version."}catch{updateStatus.textContent="Could not check for updates. Try again later."}finally{check.disabled=false}}
 check.onclick=checkUpdate;retry.onclick=()=>setup(true);window.addEventListener("online",()=>registration?.update().catch(()=>{}));document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&navigator.onLine)registration?.update().catch(()=>{})});setup();

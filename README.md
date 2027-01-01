@@ -1,6 +1,6 @@
 # Personal Utility Toolbox
 
-Version 1.5.1 · 49 utilities. A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
+Version 1.5.2 · 49 utilities. A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
 
 **Status:** early public beta; real-device iOS testing is pending. Do not rely on it for critical document conversion without checking the output.
 
@@ -12,6 +12,9 @@ Developed by Akshat Girdhar. Light, Night and System themes are selected in Appe
 
 ## Issue reporting
 The Report an issue page embeds the published Tally form on request with a network connection. Reports are separate from local tools. Tally receives the selected tool, app version and anything voluntarily submitted, including optional evidence. No email address or private API key is included in Toolbox. Never include sensitive files or passwords. The owner receives notifications through Tally; reports can be managed in the Tally dashboard.
+
+## Install app button
+The install button is always available in the browser view, including the home and settings pages. Where Chrome supplies a native installation prompt it is opened directly; otherwise an in-app guide explains how to install using the browser menu (or Safari's Share → Add to Home Screen). An installed standalone window shows an installed status instead. Browser installation and offline cache readiness are independent; iOS requires manual confirmation and cannot be forced by the website.
 
 ## Home and public statistics
 Browse categories, search, favorites and recent tools. The mobile quick-navigation bar works offline. A tool-specific link carries only its tool ID, not any input or output. The issue form shows loading, slow-connection recovery, and confirmed submission status. No Tally paid customization is enabled.
