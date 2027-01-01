@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1 — Theme correction
+
+- Navigation drawer (including search, menu items, selected item, heading and footer) now follows Light, Night and System appearance.
+
+
 ## 1.2 — Appearance, developer credit and support
 
 - Developer credit: Akshat Girdhar (no contact or personal details).

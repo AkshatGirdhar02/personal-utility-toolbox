@@ -36,7 +36,7 @@ document.querySelectorAll('nav button[data-section]').forEach(b=>b.addEventListe
 }));
 function reportURL(embed){
  const url=new URL("https://tally.so/"+(embed?"embed/":"r/")+FORM_ID);
- url.searchParams.set("tool",previousTool);url.searchParams.set("version","1.2");
+ url.searchParams.set("tool",previousTool);url.searchParams.set("version","1.2.1");
  if(embed){url.searchParams.set("alignLeft","1");url.searchParams.set("hideTitle","1")}
  return url.href;
 }

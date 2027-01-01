@@ -1,4 +1,4 @@
-const VERSION="1.2-68342ab94d09";
+const VERSION="1.2.1-8adeb0d23e8b";
 const PREFIX="toolbox-personal-utility-";
 const CACHE=PREFIX+VERSION;
 const LEGACY="toolbox-offline-public-0ece9c50cd4a";

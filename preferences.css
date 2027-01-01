@@ -38,3 +38,19 @@
 @media(max-width:400px){.top-end{gap:5px}.top-start{gap:7px}.theme-quick{width:34px;height:35px}.offline{font-size:10px}.top-title{max-width:150px}.theme-options{gap:5px}}
 
 .home-hero{margin-bottom:16px}
+
+/* The navigation drawer follows the same theme as the workspace. */
+:root[data-theme="light"]{--nav:#ffffff}
+[data-theme="light"] aside.drawer{color:var(--ink);border-right:1px solid var(--line);box-shadow:12px 0 48px #13263824}
+[data-theme="light"] .drawer .brand strong{color:var(--ink)}
+[data-theme="light"] .drawer .brand small{color:var(--muted)}
+[data-theme="light"] .drawer .navlabel{color:#596b7a}
+[data-theme="light"] .drawer nav button{color:#243b48;background:transparent}
+[data-theme="light"] .drawer nav button:hover:not(:disabled){background:#edf3f5}
+[data-theme="light"] .drawer nav button.active,[data-theme="light"] .drawer nav button.active:hover:not(:disabled){background:#e0f1e9;color:#125f4f}
+[data-theme="light"] .drawer .menu-search input{background:#f4f7fa;color:var(--ink);border-color:#cfd9e1}
+[data-theme="light"] .drawer .menu-search input::placeholder{color:#667589}
+[data-theme="light"] .drawer .close-drawer{background:#f4f7fa;border-color:#cfd9e1;color:var(--ink)}
+[data-theme="light"] .drawer .privacy{border-color:var(--line);color:var(--muted)}
+[data-theme="light"] .drawer .privacy strong{color:#125f4f}
+[data-theme="light"] .drawer .logo{background:#d6f3e4;color:#16483d}
