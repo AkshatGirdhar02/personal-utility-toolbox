@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2 — Appearance, developer credit and support
+
+- Developer credit: Akshat Girdhar (no contact or personal details).
+- Light, Night and System modes with device-local preference and quick switch.
+- Dedicated support page with online/offline state and optional private Tally form integration. Submission remains disabled pending owner configuration.
+- Offline caching includes the new appearance and support assets.
+
+
 ## 1.1 — Presentations and app updates
 
 - Added eight PowerPoint utilities (PPTX to PDF, Word, images, text/notes, embedded media; slide organizer; images to PPTX; PDF to PPTX).
