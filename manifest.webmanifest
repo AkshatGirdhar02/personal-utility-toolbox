@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Personal Utility Toolbox",
   "short_name": "Toolbox",
-  "description": "Privacy-first utilities for PDFs, photos, documents and files.",
+  "description": "Privacy-first offline utilities for PDFs, presentations, photos, documents and files.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

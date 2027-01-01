@@ -1,0 +1,13 @@
+# Changelog
+
+## 1.1 — Presentations and app updates
+
+- Added eight PowerPoint utilities (PPTX to PDF, Word, images, text/notes, embedded media; slide organizer; images to PPTX; PDF to PPTX).
+- Added a Presentations menu group while retaining the existing interface and 37 tools.
+- Kept the app name, manifest identity and URL stable.
+- Added visible version, Check for updates and Apply update controls; updates wait until the user saves work or closes all old clients.
+- Reuse unchanged assets when their SHA-256 hashes match.
+- Updated privacy/compatibility documentation; PPTX visual and editable exports are best-effort, not Office-quality rendering.
+
+### Validation
+Using a synthetic three-slide PPTX with basic positioned text, an image and notes, a real Chromium instance in a mobile viewport was taken offline after caching. All eight tool workflows generated downloads. Independent parsers verified PDF page count, editable DOCX text/notes, visual DOCX images, ZIP files, reordered PPTX slide count/order and generated image-based decks. Local service-worker test covered version 1.0 to 1.1 (close all clients then reopen) and a simulated next release (update notification, apply, reload, offline). The CDN was tested via a local mirror with matching bytes; live CDN and real-device iOS/Android tests remain separate.

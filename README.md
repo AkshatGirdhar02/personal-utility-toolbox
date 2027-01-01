@@ -1,6 +1,6 @@
 # Personal Utility Toolbox
 
-A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
+Version 1.1 · 45 utilities. A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
 
 **Status:** early public beta; real-device iOS testing is pending. Do not rely on it for critical document conversion without checking the output.
 
@@ -31,3 +31,9 @@ Repository Settings → Pages → Deploy from a branch → main → /(root) → 
 
 ## Licensing
 Third-party libraries retain their respective licenses. See THIRD_PARTY.md and notices in index.html. FFmpeg and libheif binaries are deliberately not mirrored in this repository; the app downloads pinned upstream package files directly at initial setup. A final legal review is recommended before wider distribution; no blanket license is asserted for all code and dependencies.
+
+## Presentation utilities (v1.1)
+PowerPoint (.pptx) to PDF, editable Word text/notes or slide images, PPTX to PNG/JPEG ZIP, text and speaker notes extraction, embedded media extraction, slide organizer, images to PPTX, PDF to PPTX. Visual PPTX rendering is best-effort: common text, shapes, images and backgrounds are supported; charts, SmartArt, tables, complex effects, custom fonts, animations and advanced layouts may differ or be omitted. PDF-to-PPTX and image-to-PPTX create picture-based slides. Legacy .ppt and .pptm are not supported. Slide organizer changes visible slide order; unused content may remain in the package and must not be considered securely redacted.
+
+## App updates
+Publish a new commit to main. GitHub Pages publishes automatically once configured. Increment the application version/service-worker cache key and add versioned resource paths (or update expected content hashes) for new resources. Existing installed users receive an update when they reconnect and the browser checks for a new service worker. The first transition from the old app may require closing all Toolbox windows and reopening. From v1.1, use Check for updates and Apply update after saving work. New files cache in the background; unchanged hashed assets can be reused. The existing app remains usable during download. Updates are not delivered while offline.
