@@ -1,6 +1,6 @@
 # Personal Utility Toolbox
 
-Version 1.3 · 45 utilities. A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
+Version 1.4 · 49 utilities. A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
 
 **Status:** early public beta; real-device iOS testing is pending. Do not rely on it for critical document conversion without checking the output.
 
@@ -53,3 +53,6 @@ Publish a new commit to main. GitHub Pages publishes automatically once configur
 
 ### Synchronize reporting options when adding utilities
 The Tally dropdown is an independently hosted form, not a live reference to the HTML menu. At each release that changes tools, run `python scripts/report-options.py` to generate the desired option list directly from the navigation, compare it with the published form, update the existing Tally dropdown options using the form editor or authorized connector, and publish it. Keep the first general and last other choices. Do not add an API token to client-side code. The last verified option snapshot is `scripts/report-options.json`.
+
+## Version 1.4 dashboard and everyday tools
+Home includes searchable cards, a category filter, device-local favorites/recent names, app sharing, home navigation and utility-specific report shortcuts. Text toolkit, unit converter, date calculator and JSON formatter run entirely in the browser with no network or processing APIs. JSON formatting preserves literal numbers and duplicate keys; it validates syntax without reserializing parsed values. Date differences count calendar days (not elapsed clock hours). The embedded Tally form is branded, has no placeholder cover, and can be reopened for a new report.

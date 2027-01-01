@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4 — Faster discovery and everyday tools
+
+- Redesigned home with searchable cards, category filtering, favorites, recent tools and share action.
+- Added quick Home, Favorite and Report issue actions, local history controls and consistent app logo.
+- Added four local utilities: Text toolkit, Unit converter, Date calculator and JSON formatter.
+- Fixed Tally placeholder cover, applied existing logo and matched accent colors; new-report action and updated 51 choices.
+
+
 ## 1.3 — Private issue reporting
 
 - Connected the live Tally form with all 45 utility names, general and other choices, optional evidence, enabled owner notifications, and automatic tool/version context.

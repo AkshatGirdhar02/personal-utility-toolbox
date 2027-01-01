@@ -18,7 +18,7 @@ if(media.addEventListener)media.addEventListener("change",applyTheme);else media
 get("aboutReport").onclick=()=>document.querySelector('nav button[data-section="report"]').click();
 // Public Tally form ID only. Never add an email address, secret or credentials here.
 // Published public form ID; no private credentials are included.
-const FORM_ID="GeLalz", APP_VERSION="1.3";
+const FORM_ID="GeLalz", APP_VERSION="1.4";
 const configured=/^[A-Za-z0-9]{4,20}$/.test(FORM_ID);
 let previousTool="General / app issue",loaded=false,loadedTool="";
 const reportOpen=get("reportOpen"), reportExternal=get("reportExternal"), reportFrame=get("reportFrame"), reportConnection=get("reportConnection");
@@ -28,6 +28,7 @@ function checkConnection(){
  reportConnection.classList.toggle("error",!online);
  reportOpen.disabled=!configured||!online;
  reportExternal.hidden=!configured||!online;
+ get("reportNew").hidden=!online||!loaded||loadedTool!==previousTool;
  get("reportFrameWrap").hidden=!online||!loaded||loadedTool!==previousTool;
  reportOpen.textContent=loaded&&loadedTool===previousTool?"Show report form":"Open report form";
  if(!online&&loaded)reportConnection.textContent+=" The form may be interrupted. Reconnect before submitting.";
@@ -49,7 +50,8 @@ if(configured){
  get("reportProvider").textContent="The reporting form is hosted by Tally. Your selected tool and app version are included to help diagnose the issue. Only information you enter or upload in the form is submitted. Ordinary tool files are not shared. No sign-in required.";
  reportExternal.href=reportURL(false);
  reportExternal.addEventListener("click",e=>{if(!navigator.onLine){e.preventDefault();checkConnection()}else reportExternal.href=reportURL(false)});
- reportOpen.onclick=()=>{if(!navigator.onLine){checkConnection();return}if(!loaded||loadedTool!==previousTool){if(loaded&&!confirm("Start a new report for "+previousTool+"? Any unsent details in the previous form will be lost."))return;reportFrame.src=reportURL(true);loaded=true;loadedTool=previousTool}get("reportFrameWrap").hidden=false;reportOpen.textContent="Show report form";reportFrame.scrollIntoView({block:"nearest"})};
+ reportOpen.onclick=()=>{if(!navigator.onLine){checkConnection();return}if(!loaded||loadedTool!==previousTool){if(loaded&&!confirm("Start a new report for "+previousTool+"? Any unsent details in the previous form will be lost."))return;reportFrame.src=reportURL(true);loaded=true;loadedTool=previousTool}get("reportFrameWrap").hidden=false;reportOpen.textContent="Show report form";get("reportNew").hidden=false;reportFrame.scrollIntoView({block:"nearest"})};
 }
+get("reportNew").onclick=()=>{if(!navigator.onLine)return;if(!confirm("Start a fresh report? Unsaved details will be lost."))return;reportFrame.src=reportURL(true);loaded=true;loadedTool=previousTool;checkConnection();reportFrame.scrollIntoView({block:"nearest"})};
 window.addEventListener("online",checkConnection);window.addEventListener("offline",checkConnection);checkConnection();
 })();
