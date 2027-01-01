@@ -1,0 +1,37 @@
+name: Publish downloadable Toolbox package
+on:
+  push:
+    branches: [main]
+    paths: [release-version.txt]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: toolbox-package
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Archive and publish versioned package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(tr -d '\r\n' < release-version.txt)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || exit 1
+          tag="v$version"
+          filename="Toolbox-$version.zip"
+          git archive --format=zip --output="/tmp/$filename" HEAD .nojekyll index.html manifest.webmanifest icon-192.png icon-512.png pwa.js preferences.css preferences.js dashboard.css dashboard.js everyday.js experience.css experience.js presentation.js sw.js assets README.md CHANGELOG.md THIRD_PARTY.md
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; preserve its download counter and contents."
+            exit 0
+          fi
+          gh release create "$tag" "/tmp/$filename" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Personal Toolbox $version" --notes "Static application package for archival or self-hosting. For phone installation use the GitHub Pages link, not this ZIP. Initial online cache setup is required. GitHub counts ZIP download events, not browser installations."

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5 — Mobile experience and reliable support
+
+- New compact branded dashboard, category chips, last-opened resume and mobile quick navigation.
+- Tool-only deep links, browser back/forward, keyboard search and sharing.
+- Report form lifecycle: loading indicator, slow-connection recovery, direct browser fallback, and verified submission acknowledgement.
+- Optional public GitHub package-download and star counts; no user tracking. PWA installations are not counted.
+- All 49 utility sections and processing engines retained.
+
 ## 1.4 — Faster discovery and everyday tools
 
 - Redesigned home with searchable cards, category filtering, favorites, recent tools and share action.

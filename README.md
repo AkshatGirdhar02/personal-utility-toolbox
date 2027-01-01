@@ -1,6 +1,6 @@
 # Personal Utility Toolbox
 
-Version 1.4 · 49 utilities. A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
+Version 1.5 · 49 utilities. A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
 
 **Status:** early public beta; real-device iOS testing is pending. Do not rely on it for critical document conversion without checking the output.
 
@@ -12,6 +12,11 @@ Developed by Akshat Girdhar. Light, Night and System themes are selected in Appe
 
 ## Issue reporting
 The Report an issue page embeds the published Tally form on request with a network connection. Reports are separate from local tools. Tally receives the selected tool, app version and anything voluntarily submitted, including optional evidence. No email address or private API key is included in Toolbox. Never include sensitive files or passwords. The owner receives notifications through Tally; reports can be managed in the Tally dashboard.
+
+## Home and public statistics
+Browse categories, search, favorites and recent tools. The mobile quick-navigation bar works offline. A tool-specific link carries only its tool ID, not any input or output. The issue form shows loading, slow-connection recovery, and confirmed submission status. No Tally paid customization is enabled.
+
+The public community panel retrieves GitHub repository stars and downloadable release ZIP totals only when requested. Counts are download events (not unique people or browser installs); older browser installations cannot be reconstructed. Requests go directly to GitHub and do not include a tool name or document content. No analytics beacon or install tracker is added. A release ZIP is intended for archival or self-hosting (serve via HTTPS or localhost); use the Pages link to install on phones.
 
 ## Privacy
 Selected documents, photos, audio, videos, passwords and processing results are handled locally by the application. There is no application account or server-side conversion. Initial setup requests static files from this GitHub Pages site and the pinned FFmpeg and HEIC engine files from jsDelivr; the hosting providers may receive standard request metadata such as IP address. No selected files are sent to these providers. The app verifies SHA-256 checksums of downloaded media engines before using them. External links opened by the user are separate websites. Browser/OS storage behavior and user-selected save/share destinations remain under the user's control.
