@@ -1,3 +1,10 @@
+## 2.2.0 – 1 January 2027
+
+- Added opt-in local superhero-style alias with animated reveal, skip and reroll.
+- Added offline Toolbox Assistant, with curated guidance for all 64 tools and contextual shortcuts.
+- Moved release date, privacy and quick tour to the top of the drawer.
+- Preserved existing preferences, utilities and verified offline resources.
+
 ## 2.1.0 – 1 January 2027
 
 - Longer motion-aware launch animation, optional in-context onboarding, and rotating daily tool recommendations.

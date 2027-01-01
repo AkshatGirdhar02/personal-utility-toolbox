@@ -1,6 +1,6 @@
 # Personal Utility Toolbox
 
-Version 2.1.0 · 64 utilities. A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
+Version 2.2.0 · 64 utilities. A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
 
 **Status:** early public beta; real-device iOS testing is pending. Do not rely on it for critical document conversion without checking the output.
 
@@ -99,3 +99,7 @@ New home discovery collections, related tools, animated brand launch with motion
 ### Version 2.1.0 (1 January 2027)
 
 A 2.4-second optional launch animation; guided, skippable onboarding, daily tool discovery, separate feedback form, and transparent on-demand ZIP metrics. No unique-install tracking or backend.
+
+### Version 2.2.0 (1 January 2027)
+
+Optional device-local alias with an animated reveal, a cached rule-based assistant covering the entire utility catalogue, and the menu metadata relocated to the top. No account, analytics, network chat, or model download. Aliases are randomly generated, not globally reserved.
