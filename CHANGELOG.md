@@ -1,3 +1,8 @@
+## 1.8.0
+
+- Improve payment QR handoff and original QR fallback; prevent ambiguous or modified signed payment links.
+- Compact mobile home, recent shortcuts, improved search and navigation.
+
 ## 1.7.0
 
 - Remove release archive links from app; show only archive download count in About.

@@ -1,6 +1,6 @@
 # Personal Utility Toolbox
 
-Version 1.7.0 · 58 utilities. A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
+Version 1.8.0 · 58 utilities. A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
 
 **Status:** early public beta; real-device iOS testing is pending. Do not rely on it for critical document conversion without checking the output.
 
@@ -80,3 +80,8 @@ Search discovery: the canonical page and sitemap are ready for Google Search Con
 - On iPhone, use Share → Add to Home Screen → Open as Web App, then launch from the home screen. Safari cannot reliably determine whether the separate home screen app is installed. Hide install prompts manually if necessary.
 - UPI QR codes offer the system chooser and explicit payment-app shortcuts. Installed app support varies; copy the UPI ID or save the QR for manual payment. Always verify the recipient and amount in your payment app.
 - High-contrast orange scanner crop handles; PDF page numbering, local photo metadata cleaning, line-by-line text comparison and a bounded experimental speaker tone (not a charging-port moisture remedy).
+
+### Version 1.8.0
+
+- UPI scanner preserves the original payment URI and original photo when provided, validates ambiguous fields, avoids app-specific rewriting of signed links, and explains native QR scanning and bank-side rejection. Toolbox cannot verify payment status or bypass bank restrictions.
+- Compact dashboard, recent shortcuts, searchable hamburger with keyword matching and a keyboard shortcut, clear-search and no-results actions, and improved touch controls.
