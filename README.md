@@ -1,6 +1,6 @@
 # Personal Utility Toolbox
 
-Version 1.5.2 · 49 utilities. A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
+Version 1.6.0 · 54 utilities. A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
 
 **Status:** early public beta; real-device iOS testing is pending. Do not rely on it for critical document conversion without checking the output.
 
@@ -16,10 +16,10 @@ The Report an issue page embeds the published Tally form on request with a netwo
 ## Install app button
 The install button is always available in the browser view, including the home and settings pages. Where Chrome supplies a native installation prompt it is opened directly; otherwise an in-app guide explains how to install using the browser menu (or Safari's Share → Add to Home Screen). An installed standalone window shows an installed status instead. Browser installation and offline cache readiness are independent; iOS requires manual confirmation and cannot be forced by the website.
 
-## Home and public statistics
+## Home and release packages
 Browse categories, search, favorites and recent tools. The mobile quick-navigation bar works offline. A tool-specific link carries only its tool ID, not any input or output. The issue form shows loading, slow-connection recovery, and confirmed submission status. No Tally paid customization is enabled.
 
-The public community panel retrieves GitHub repository stars and downloadable release ZIP totals only when requested. Counts are download events (not unique people or browser installs); older browser installations cannot be reconstructed. Requests go directly to GitHub and do not include a tool name or document content. No analytics beacon or install tracker is added. A release ZIP is intended for archival or self-hosting (serve via HTTPS or localhost); use the Pages link to install on phones.
+The app does not display community statistics or track installs. A release ZIP is intended for archival or self-hosting (serve via HTTPS or localhost); use the Pages link to install on phones. The release panel is local and links to GitHub only when requested.
 
 ## Privacy
 Selected documents, photos, audio, videos, passwords and processing results are handled locally by the application. There is no application account or server-side conversion. Initial setup requests static files from this GitHub Pages site and the pinned FFmpeg and HEIC engine files from jsDelivr or unpkg as a checksum-verified fallback; the hosting providers may receive standard request metadata such as IP address. No selected files are sent to these providers. The app verifies SHA-256 checksums of downloaded media engines before using them. External links opened by the user are separate websites. Browser/OS storage behavior and user-selected save/share destinations remain under the user's control.
@@ -64,3 +64,13 @@ The Tally dropdown is an independently hosted form, not a live reference to the 
 
 ## Version 1.4 dashboard and everyday tools
 Home includes searchable cards, a category filter, device-local favorites/recent names, app sharing, home navigation and utility-specific report shortcuts. Text toolkit, unit converter, date calculator and JSON formatter run entirely in the browser with no network or processing APIs. JSON formatting preserves literal numbers and duplicate keys; it validates syntax without reserializing parsed values. Date differences count calendar days (not elapsed clock hours). The embedded Tally form is branded, has no placeholder cover, and can be reopened for a new report.
+
+
+### Version 1.6.0
+Five lightweight offline tools: percentage/GST calculation, bill splitting, CSV/JSON conversion, SHA-256 file checksums and Unix timestamp conversion. No added third-party dependencies or models.
+
+Update checks read the small release-version file first. The service worker stores hash-verified immutable models and engines separately from versioned app files. The first migration from 1.5.2 may take time to validate and copy previously cached assets; subsequent updates reuse them. Offline readiness and version availability are independent.
+
+Public statistics have been removed from the app. Repository owners can use GitHub Insights > Traffic for repository views and clones; public release asset download counts are available via GitHub's release API and are not PWA installation counts. The app does not track installs.
+
+Search discovery: the canonical page and sitemap are ready for Google Search Console submission; indexing and ranking are not guaranteed.

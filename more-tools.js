@@ -1,0 +1,36 @@
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id), val=id=>$(id).valueAsNumber, fmt=n=>Number.isFinite(n)?new Intl.NumberFormat(undefined,{maximumFractionDigits:8}).format(n):"—",money=n=>new Intl.NumberFormat(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}).format(n), msg=(id,t)=>$(id).textContent=t;
+function bind(ids,fn){ids.forEach(id=>$(id).addEventListener("input",fn));fn()}
+function percent(){const a=val("pctAmount"),r=val("pctRate"),m=$("pctMode").value;let n,d; if(!Number.isFinite(a)||!Number.isFinite(r)){msg("pctResult","Enter valid numbers.");msg("pctDetail","");return}
+if(m==="part"){n=a*r/100;d=fmt(r)+"% of "+fmt(a)}
+if(m==="discount"){if(r<0||r>100||a<0){msg("pctResult","Enter an amount ≥ 0 and discount from 0 to 100%.");msg("pctDetail","");return}n=a*(1-r/100);d="You save "+money(a-n)}
+if(m==="add"||m==="incl"){if(r<0||a<0){msg("pctResult","Enter non-negative values.");msg("pctDetail","");return}n=m==="add"?a*(1+r/100):a/(1+r/100);d=m==="add"?"Tax amount: "+money(n-a):"Tax included: "+money(a-n)}
+if(m==="change"){if(a===0){msg("pctResult","Percentage change from zero is undefined.");msg("pctDetail","");return}n=(r-a)/Math.abs(a)*100;d=fmt(a)+" → "+fmt(r)}
+msg("pctResult",(m==="discount"||m==="add"||m==="incl"?money(n):fmt(n))+(m==="change"?"%":""));msg("pctDetail",d)}
+bind(["pctAmount","pctRate","pctMode"],percent);
+function bill(){const a=val("billAmount"),t=val("billTip"),p=val("billPeople");if(!Number.isFinite(a)||a<0||a>1e10||!Number.isFinite(t)||t<0||t>100||!Number.isInteger(p)||p<1||p>10000){msg("billResult","Enter a valid bill, tip (0–100%) and 1–10,000 people.");msg("billDetail","");return}const base=Math.round(a*100),total=base+Math.round(base*t/100),each=Math.floor(total/p),extra=total%p;
+msg("billResult",extra?money(each/100)+" – "+money((each+1)/100)+" per person":money(each/100)+" per person");msg("billDetail","Total "+money(total/100)+" · Tip "+money((total-base)/100)+(extra?" · "+extra+" people pay "+money((each+1)/100)+", "+(p-extra)+" pay "+money(each/100):""))}
+bind(["billAmount","billTip","billPeople"],bill);
+async function copy(id,status){try{if(!$(id).value)throw Error("Nothing to copy.");await navigator.clipboard.writeText($(id).value);msg(status,"Copied.")}catch(e){msg(status,"Copy unavailable. Select and copy the text manually.")}}
+function save(text,name,type){const url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+function readCSV(input){let s=input.replace(/^\uFEFF/,""),rows=[],row=[],v="",quoted=false,closed=false;function cell(){row.push(v);v="";closed=false}function line(){cell();rows.push(row);row=[];if(rows.length>20000)throw Error("Limit: 20,000 rows.")}
+for(let i=0;i<s.length;i++){const c=s[i];if(quoted){if(c==='"'){if(s[i+1]==='"'){v+='"';i++}else{quoted=false;closed=true}}else v+=c;continue}
+if(c===','){cell();continue}if(c==='\n'||c==='\r'){if(c==='\r'&&s[i+1]==='\n')i++;line();continue}
+if(closed)throw Error("Unexpected character after closing CSV quote.");if(c==='"'){if(v)throw Error("Unexpected quote in CSV.");quoted=true}else v+=c}
+if(quoted)throw Error("Unclosed CSV quote.");if(v||row.length||closed)line();if(!rows.length)throw Error("CSV is empty.");const headers=rows.shift();if(headers.some(x=>!x.trim())||new Set(headers).size!==headers.length)throw Error("CSV header names must be non-empty and unique.");return rows.map((r,i)=>{if(r.length!==headers.length)throw Error("Row "+(i+2)+" has the wrong number of columns.");return Object.fromEntries(headers.map((h,j)=>[h,r[j]]))})}
+function csvQuote(v){if(v===null||v===undefined)v="";if(typeof v==="object")v=JSON.stringify(v);v=String(v);if(/^[\s\uFEFF]*[=+\-@]/.test(v)||/^[\t\r\n]/.test(v))v="'"+v;return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function jsonCSV(input){const a=JSON.parse(input);if(!Array.isArray(a)||!a.length||a.some(x=>!x||typeof x!=="object"||Array.isArray(x)))throw Error("Provide a non-empty JSON array of objects.");if(a.length>20000)throw Error("Limit: 20,000 rows.");const keys=[...new Set(a.flatMap(Object.keys))];if(!keys.length||keys.length>250||keys.length*a.length>500000)throw Error("Too many cells or no columns.");return [keys.map(csvQuote).join(","),...a.map(r=>keys.map(k=>csvQuote(Object.hasOwn(r,k)?r[k]:"")).join(","))].join("\r\n")}
+let csvType="json";
+$("csvRun").onclick=()=>{try{const input=$("csvInput").value;if(new TextEncoder().encode(input).length>2e6)throw Error("Limit: 2 MB.");csvType=$("csvMode").value;const out=csvType==="json"?JSON.stringify(readCSV(input),null,2):jsonCSV(input);if(out.length>8e6)throw Error("Result too large.");$("csvOutput").value=out;msg("csvStatus","Converted locally.")}catch(e){$("csvOutput").value="";msg("csvStatus",e.message)}};
+$("csvFile").onchange=async()=>{const f=$("csvFile").files[0];if(!f)return;if(f.size>2e6){msg("csvStatus","Limit: 2 MB.");return}try{$("csvInput").value=await f.text();$("csvOutput").value="";if(/\.json$/i.test(f.name))$("csvMode").value="csv";else if(/\.csv$/i.test(f.name))$("csvMode").value="json";msg("csvStatus","File ready to convert.")}catch(e){msg("csvStatus",e.message)}};
+$("csvClear").onclick=()=>{$("csvInput").value=$("csvOutput").value=$("csvFile").value="";msg("csvStatus","")};$("csvCopy").onclick=()=>copy("csvOutput","csvStatus");$("csvSave").onclick=()=>{if($("csvOutput").value)save($("csvOutput").value,"toolbox."+csvType,csvType==="json"?"application/json":"text/csv")};
+let hashBusy=false;
+function compare(){const expected=$("hashExpected").value.trim().toLowerCase(),hash=$("hashResult").value;if(hashBusy||!hash)return;msg("hashStatus",!expected?"Checksum calculated locally.":!/^([0-9a-f]{64})$/.test(expected)?"Enter exactly 64 hexadecimal characters.":expected===hash?"✓ Checksum matches.":"Checksum does not match.")}
+$("hashExpected").oninput=compare;$("hashFile").onchange=()=>{$("hashResult").value="";msg("hashStatus","")};
+$("hashRun").onclick=async()=>{const f=$("hashFile").files[0];if(hashBusy)return;if(!f||f.size>100*1024*1024){msg("hashStatus","Choose a file up to 100 MB.");return}hashBusy=true;$("hashResult").value="";$("hashRun").disabled=$("hashFile").disabled=true;msg("hashStatus","Calculating SHA-256 locally…");try{const bytes=await crypto.subtle.digest("SHA-256",await f.arrayBuffer());$("hashResult").value=Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,"0")).join("")}catch(e){msg("hashStatus","Could not calculate checksum: "+e.message)}finally{hashBusy=false;$("hashRun").disabled=$("hashFile").disabled=false;compare()}};
+$("hashCopy").onclick=()=>copy("hashResult","hashStatus");
+function ts(){const n=val("tsInput"),ms=n*Number($("tsUnit").value),d=new Date(ms);msg("tsResult",Number.isInteger(n)&&Number.isFinite(d.valueOf())?d.toISOString()+" UTC · "+d.toLocaleString()+" (local)":"Enter a valid whole timestamp.")}
+bind(["tsInput","tsUnit"],ts);$("tsNow").onclick=()=>{$("tsInput").value=Math.floor(Date.now()/Number($("tsUnit").value));ts()};
+$("tsDate").oninput=()=>{const d=new Date($("tsDate").value);msg("tsDateResult",Number.isFinite(d.valueOf())?Math.floor(d.valueOf()/1000)+" seconds · "+d.valueOf()+" milliseconds":"Choose a valid local date/time.")};
+})();

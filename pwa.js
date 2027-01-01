@@ -1,6 +1,8 @@
 
 (()=>{"use strict";
 const status=document.getElementById("pwaStatus"),progress=document.getElementById("pwaProgress"),retry=document.getElementById("pwaRetry"),install=document.getElementById("pwaInstall"),check=document.getElementById("pwaCheck"),apply=document.getElementById("pwaApply"),banner=document.getElementById("toolboxUpdateBanner"),updateStatus=document.getElementById("pwaUpdateStatus");
+const APP_VERSION="1.6.0";
+let lastCheck=0,checking=false;
 let promptEvent=window.toolboxEarlyInstallPrompt||null,registration=null,applying=false,watched=new WeakSet(),controlled=!!navigator.serviceWorker?.controller;
 function failed(message){status.textContent=message;retry.hidden=false}
 function ready(){status.textContent="Offline ready — all application resources are cached. You can now disconnect.";progress.value=100;retry.hidden=true}
@@ -48,9 +50,28 @@ navigator.serviceWorker?.addEventListener("controllerchange",()=>{if(applying){l
 navigator.serviceWorker?.addEventListener("message",e=>{const d=e.data;if(d.type==="ready"){ready()}else if(d.type==="downloading"){const resource=d.resource==="ffmpeg-core.wasm"?"media converter engine (about 31 MB)":d.resource==="libheif-bundle.mjs"?"HEIC converter engine":d.resource==="ffmpeg-core.js"?"media converter loader":"application resources";const msg="Downloading "+resource+" · "+d.done+" of "+d.total+" resources cached. Please keep the app open.";if(d.updating&&controlled)updateStatus.textContent=msg;else status.textContent=msg}else if(d.type==="progress"){if(d.updating&&controlled)updateStatus.textContent="Downloading update: "+d.done+" of "+d.total+" resources.";else{progress.value=Math.round(d.done/d.total*100);status.textContent="Preparing offline tools: "+d.done+" of "+d.total+" resources cached. Keep the app open."}}else if(d.type==="update-ready"){if(registration?.waiting)offer()}else if(d.type==="missing"){progress.value=Math.round(d.done/d.total*100);failed("Some offline resources are missing. Reconnect and retry offline setup.")}else if(d.type==="failed"){if(controlled)updateStatus.textContent="An update resource could not be downloaded. Your current version is still usable; check again later.";else failed("A setup resource could not be downloaded. Retry to continue from the resources already cached.")}});
 async function setup(repair=false){
  retry.hidden=true;if(!("serviceWorker" in navigator)){failed("Offline installation needs HTTPS in a supported browser.");return}
- status.textContent="Checking offline resources. First setup may download around 95 MB.";
- try{registration=await navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"});registration.addEventListener("updatefound",()=>watch(registration.installing));watch(registration.installing);if(registration.waiting)offer();if(registration.active)registration.active.postMessage({type:repair?"repair":"status"});else navigator.serviceWorker.ready.then(reg=>reg.active?.postMessage({type:"status"}));registration.update().catch(()=>{})}catch(e){failed("Offline setup could not start. Reconnect and retry.")}
+ if(!status.textContent.startsWith("Offline ready"))status.textContent="Checking offline resources. First setup may download around 95 MB.";
+ try{registration=await navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"});registration.addEventListener("updatefound",()=>watch(registration.installing));watch(registration.installing);if(registration.waiting)offer();if(registration.active)registration.active.postMessage({type:repair?"repair":"status"});else navigator.serviceWorker.ready.then(reg=>reg.active?.postMessage({type:"status"}));}catch(e){failed("Offline setup could not start. Reconnect and retry.")}
 }
-async function checkUpdate(){if(!registration||!navigator.onLine){updateStatus.textContent="Connect to the internet to check for updates.";return}check.disabled=true;updateStatus.textContent="Checking for updates…";try{await registration.update();watch(registration.installing);if(registration.waiting)offer();else if(registration.installing)updateStatus.textContent="Downloading update…";else updateStatus.textContent="You have the latest available version."}catch{updateStatus.textContent="Could not check for updates. Try again later."}finally{check.disabled=false}}
-check.onclick=checkUpdate;retry.onclick=()=>setup(true);window.addEventListener("online",()=>registration?.update().catch(()=>{}));document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&navigator.onLine)registration?.update().catch(()=>{})});setup();
+async function checkUpdate(manual=true){
+ if(!registration||!navigator.onLine){if(manual)updateStatus.textContent="Connect to the internet to check for updates.";return}
+ if(registration.waiting){offer();return}
+ if(registration.installing){watch(registration.installing);if(manual)updateStatus.textContent="Offline resources are being prepared. You can keep using Toolbox.";return}
+ if(checking||(!manual&&Date.now()-lastCheck<15*60*1000))return;
+ checking=true;lastCheck=Date.now();check.disabled=true;check.classList.add("is-working");check.setAttribute("aria-busy","true");
+ if(manual)updateStatus.textContent="Checking for updates…";
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),8000);
+ try{
+  const r=await fetch(new URL("release-version.txt",location.href),{cache:"no-store",signal:ctl.signal});
+  if(!r.ok)throw Error("Version check failed");
+  const latest=(await r.text()).trim();if(!/^\d+\.\d+\.\d+$/.test(latest))throw Error("Invalid version");
+  if(latest===APP_VERSION){if(manual)updateStatus.textContent="You have the latest available version ("+APP_VERSION+").";return}
+  updateStatus.textContent="Version "+latest+" is available. Preparing changed app files…";
+  await registration.update();watch(registration.installing);
+  if(registration.waiting)offer();else if(registration.installing)updateStatus.textContent="Preparing update… You can keep using Toolbox.";else updateStatus.textContent="The new version is not ready on this server yet. Try again shortly.";
+ }catch{if(manual)updateStatus.textContent="Could not confirm the latest version. Your current app is still usable. Try again later."}
+ finally{clearTimeout(timer);checking=false;check.disabled=false;check.classList.remove("is-working");check.removeAttribute("aria-busy")}
+}
+check.onclick=()=>checkUpdate(true);retry.onclick=()=>setup(true);
+window.addEventListener("online",()=>checkUpdate(false));document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&navigator.onLine)checkUpdate(false)});setup().then(()=>{if(navigator.onLine)checkUpdate(false)});
 })();

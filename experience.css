@@ -73,3 +73,11 @@ body .main{max-width:1120px;padding-bottom:32px}
 .install-guide-head{display:flex;align-items:center;gap:10px}.install-guide-head img{border-radius:11px;flex:none}.install-guide-head h3{margin:0;font-size:16px}.install-guide-head p{margin:3px 0 0}.install-guide-head button{margin-left:auto;width:34px;height:34px;font-size:22px;padding:0}
 .install-steps{padding-left:1.5em;line-height:1.55}.install-steps li{padding:4px 0}.install-steps li::marker{font-weight:700;color:var(--green)}
 .install-guide .hint{line-height:1.5;overflow-wrap:anywhere}.install-guide strong{color:var(--green)}
+
+/* Busy states are attached only while an asynchronous action is pending. */
+button.is-working::before{content:"";display:inline-block;width:1em;height:1em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-2px;margin-right:.45em;animation:report-spin .8s linear infinite}
+button.is-working{cursor:progress}
+#pwaUpdateStatus:empty,#releaseStatus:empty{display:none}
+#releasePanel a{color:var(--green);font-weight:600;overflow-wrap:anywhere}
+#pctResult,#billResult,#tsResult,#tsDateResult{overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){button.is-working::before{animation:none}}

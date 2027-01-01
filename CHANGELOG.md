@@ -1,3 +1,10 @@
+## 1.6.0
+
+- Reuse verified assets across app versions; quick version checks and bounded parallel resource preparation.
+- Remove public community stats; provide local release package panel and busy feedback.
+- Add percentage/GST, bill splitter, CSV/JSON, checksum and timestamp tools.
+- Add canonical URL, social preview metadata and sitemap.
+
 # Changelog
 
 ## 1.5.2 — Install app discoverability
