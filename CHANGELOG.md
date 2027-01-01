@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3 — Private issue reporting
+
+- Connected the live Tally form with all 45 utility names, general and other choices, optional evidence, enabled owner notifications, and automatic tool/version context.
+- Prevents loading or interacting with the report form when the browser is offline. Ordinary utilities remain offline and independent.
+- Preserved historical responses from the previous text field. Added a release-time option list and synchronization checklist.
+
+
 ## 1.2.1 — Theme correction
 
 - Navigation drawer (including search, menu items, selected item, heading and footer) now follows Light, Night and System appearance.

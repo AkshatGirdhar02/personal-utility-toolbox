@@ -1,6 +1,6 @@
 # Personal Utility Toolbox
 
-Version 1.2.1 · 45 utilities. A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
+Version 1.3 · 45 utilities. A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
 
 **Status:** early public beta; real-device iOS testing is pending. Do not rely on it for critical document conversion without checking the output.
 
@@ -11,7 +11,7 @@ Once GitHub Pages has been enabled, open the published HTTPS link in Chrome (And
 Developed by Akshat Girdhar. Light, Night and System themes are selected in Appearance & about and saved on the device.
 
 ## Issue reporting
-The Report an issue page is ready for an optional private Tally form, which requires a one-time owner setup. It remains disabled until a form ID is configured in preferences.js. Report submissions are separate from local tools; the form is loaded only on user request with a network connection. Never include sensitive files or passwords.
+The Report an issue page embeds the published Tally form on request with a network connection. Reports are separate from local tools. Tally receives the selected tool, app version and anything voluntarily submitted, including optional evidence. No email address or private API key is included in Toolbox. Never include sensitive files or passwords. The owner receives notifications through Tally; reports can be managed in the Tally dashboard.
 
 ## Privacy
 Selected documents, photos, audio, videos, passwords and processing results are handled locally by the application. There is no application account or server-side conversion. Initial setup requests static files from this GitHub Pages site and the pinned FFmpeg and HEIC engine files from jsDelivr; the hosting providers may receive standard request metadata such as IP address. No selected files are sent to these providers. The app verifies SHA-256 checksums of downloaded media engines before using them. External links opened by the user are separate websites. Browser/OS storage behavior and user-selected save/share destinations remain under the user's control.
@@ -50,3 +50,6 @@ Publish a new commit to main. GitHub Pages publishes automatically once configur
 3. Optionally create hidden fields named `tool` and `version` to capture the app context supplied by the embedded form. Keep a visible tool selection as a fallback.
 4. In form Settings, enable Self email notifications. Confirm the notification inbox is yours, and publish the form. Responders must not be required to sign in. Test a synthetic report and screenshot in a private browser.
 5. Copy only the public form ID from the published URL (`https://tally.so/r/FORM_ID`). Set `FORM_ID` in preferences.js, bump the service-worker version and deploy. No email or secret should be committed. Test the embed, full-browser fallback and received email. The free plan is subject to Tally's fair-use policy; screenshots are hosted by Tally, not Toolbox. Control retention and review reports via Tally's dashboard.
+
+### Synchronize reporting options when adding utilities
+The Tally dropdown is an independently hosted form, not a live reference to the HTML menu. At each release that changes tools, run `python scripts/report-options.py` to generate the desired option list directly from the navigation, compare it with the published form, update the existing Tally dropdown options using the form editor or authorized connector, and publish it. Keep the first general and last other choices. Do not add an API token to client-side code. The last verified option snapshot is `scripts/report-options.json`.
