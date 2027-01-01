@@ -1,4 +1,4 @@
-const VERSION="1.5-e26836cb8bf4";
+const VERSION="1.5.1-364954b8eb08";
 const PREFIX="toolbox-personal-utility-";
 const CACHE=PREFIX+VERSION;
 const LEGACY="toolbox-offline-public-0ece9c50cd4a";
@@ -7,10 +7,20 @@ const REMOTE_HASHES={"https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd
 const ASSET_HASHES={"assets/pdfModuleData-0.txt": "e5d1ea915dfaf69c7761553f1662b7a1b1473b7b9f60f2b3ae7e89c49252fb03", "assets/pdfWorkerData-0.txt": "7524ac5807b57eb39e479be78593362868cb4c53477314db5d4f1e634e28c990", "assets/ocrCoreData-0.txt": "6a210325772a33bfcaf3969198d0a030c544dbe9d75c9f3776069f7d3a4da8a0", "assets/ocrWorkerData-0.txt": "8d0607ed900b7527f900598fb4290e4affd3579c9ecf2ee82ef72f411416be9e", "assets/ocrWasmData-0.txt": "a9ec8c53ce036b2cdc4fcea66df66394bbf33935735fabab837c5da694c0a657", "assets/ocrLangData-0.txt": "5a178782813ac09aec20066d8befd5b039af52e4e9d63c956728aac66f595a8c", "assets/ocrLangData-1.txt": "de29ea0468692804b387460e95e35571aa390a853de7147177a1398624a9b3cf", "assets/bgAsset-selfie_segmentation.binarypb-0.txt": "232deb79481bb40a5166ee1ed76db05abc0a559887afde4209b75826e0f4da67", "assets/bgAsset-selfie_segmentation.tflite-0.txt": "28f9b9797cfabcc4033ecaa6422998db66a71e2858b1118f428c0dd059c5b68a", "assets/bgAsset-selfie_segmentation_landscape.tflite-0.txt": "0835c8e23be91fe2d7addc2c08e7d5328697eccac948d45a40048668fd94a50e", "assets/bgAsset-selfie_segmentation_solution_simd_wasm_bin.data-0.txt": "79e9dcf3692157322ee8d63875b4ca79e79978af3f4c212963df781ebe531558", "assets/bgAsset-selfie_segmentation_solution_simd_wasm_bin.js-0.txt": "1dc9d21fd8a6ca07c74a54a319694da7d655d6543ea8506adfd1345b857bd294", "assets/bgAsset-selfie_segmentation_solution_simd_wasm_bin.wasm-0.txt": "f9e344cded17a3ce308586d6f30f1e446aed9d133603588264eb03176a711976", "assets/bgAsset-selfie_segmentation_solution_wasm_bin.js-0.txt": "d1686dfa193e6753d1475a78490d097fe88a10b8e089768d1f9494a92da9c682", "assets/bgAsset-selfie_segmentation_solution_wasm_bin.wasm-0.txt": "475d7ade258154553744950cd375166e20d452711e0f560f5599a4b99e8fc21e", "assets/asset43-qpdfJS-0.txt": "418d6a8127540cb2a36f60efa67b47fb58336379a6d012d0c5848e7a68fee0c6", "assets/asset43-qpdfWASM-0.txt": "7c675ba8e84fefd2355c092df25c2a7f3a647e60533b683f260629242a4ff28d", "assets/asset43-whIndex-0.txt": "f947ab7e6256e7dc6b558305a859fd81eb6139c264f9999b657561bca77836b1", "assets/asset43-whJS-0.txt": "59306d6e74b409766f0f1fd8991b6d522e0a4bcb8009e8967f6dae959ef7f9aa", "assets/asset43-whWASM-0.txt": "7cf4ff5516a4b803a18f59173a4fe85bc1f7193481fc902d098065c90d67ded3", "assets/asset43-whModel-0.txt": "a134356f341fbb9e3c82c1df2dfbaf4eec611866cc0eec8702bfa3570d825997", "assets/asset43-whModel-1.txt": "5b203b32ab19d1907b7f6b1858c03887d4770d07e08c54af76c19d89e30fcc77", "assets/asset43-whModel-2.txt": "15c73b60f177eeaa36e2d12ed5794a31c5960b46c87c06351d6b01c9581a266b", "assets/asset43-whModel-3.txt": "be9640f72fa614b1e78c84311825913a695ac8d8a1a6eac82a793118bf597239", "assets/asset43-whModel-4.txt": "fa24233acb6003ee1a9ace227cdecd26f3ac05264e7d2f5ec85050b4d4ddf63b", "assets/asset43-whModel-5.txt": "73864c585875563cee62d43f57480ef19cf531c43d76eaf2ee763d5705b946ab", "assets/asset43-whModel-6.txt": "0a850035906215c7107c2c0edebc5776202fff65ad9f1b71b4873688a81e128f", "assets/asset43-whModel-7.txt": "1edf619c0a19cf289d9f3c700d26e9c7ea79ddf202d846711233aed57e4a1273", "assets/asset43-whModel-8.txt": "12656239dd049493dcf60617585df0586095edddbdab77b140d0ddafdaff4fca", "assets/asset43-whModel-9.txt": "1e18e6df7460adc5a658bc2bec8d2c709b60e5dc7b81b47ebd4103a016fccbde", "assets/asset43-gifJS-0.txt": "6108c1bc901ce8d8b5deb2abaf540402388aff79ab92a34c26534b9afe22d495"};
 
 const URLS=FILES.map(f=>new URL(f,self.registration.scope).href);
-const HASHES={...REMOTE_HASHES,...Object.fromEntries(Object.entries(ASSET_HASHES).map(([k,v])=>[new URL(k,self.registration.scope).href,v]))};
+const HASHES={...Object.fromEntries(Object.entries(REMOTE_HASHES).map(([k,v])=>[new URL(k,self.registration.scope).href,v])),...Object.fromEntries(Object.entries(ASSET_HASHES).map(([k,v])=>[new URL(k,self.registration.scope).href,v]))};
 const owned=k=>k===LEGACY||k.startsWith(PREFIX);
 async function valid(response,url){if(!response?.ok)return false;if(!HASHES[url])return true;const b=await response.clone().arrayBuffer(),d=await crypto.subtle.digest("SHA-256",b),sum=Array.from(new Uint8Array(d),v=>v.toString(16).padStart(2,"0")).join("");return sum===HASHES[url]}
-async function checkedResponse(url){const r=await fetch(url,{cache:"reload",credentials:"omit"});if(!await valid(r,url))throw Error("Download or integrity check failed: "+url);return r}
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+async function checkedResponse(url){
+ const fallback=url.startsWith("https://cdn.jsdelivr.net/npm/")?"https://unpkg.com/"+url.slice("https://cdn.jsdelivr.net/npm/".length):null;
+ const candidates=fallback?[url,fallback,url]:[url,url];
+ let last;
+ for(let i=0;i<candidates.length;i++){try{
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),120000);
+  try{const r=await fetch(candidates[i],{cache:"reload",credentials:"omit",signal:controller.signal});if(!await valid(r,url))throw Error("Download or integrity check failed");return r}finally{clearTimeout(timeout)}
+ }catch(e){last=e;if(i<candidates.length-1)await delay(750*(i+1))}}
+ throw Error("Could not download "+new URL(url).pathname.split("/").pop()+": "+String(last));
+}
 async function broadcast(message){for(const client of await self.clients.matchAll({type:"window",includeUncontrolled:true}))client.postMessage({...message,version:VERSION})}
 async function fill(cache,reuse){
  let done=0;
@@ -19,12 +29,13 @@ async function fill(cache,reuse){
    if(!await cache.match(url)){
      let r=null;
      if(reuse&&HASHES[url])for(const k of previous){const hit=await (await caches.open(k)).match(url);if(await valid(hit,url)){r=hit;break}}
+     if(!r)await broadcast({type:"downloading",resource:new URL(url).pathname.split("/").pop()||"application",done,total:URLS.length,updating:!!self.registration.active});
      await cache.put(url,r||await checkedResponse(url));
    }
    await broadcast({type:"progress",done:++done,total:URLS.length,updating:!!self.registration.active});
  }
 }
-self.addEventListener("install",event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);try{await fill(cache,true);if(self.registration.active)await broadcast({type:"update-ready"});}catch(e){await caches.delete(CACHE);await broadcast({type:"failed",message:String(e)});throw e}})()));
+self.addEventListener("install",event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);try{await fill(cache,true);if(self.registration.active)await broadcast({type:"update-ready"});}catch(e){/* Keep verified partial downloads so retry resumes instead of starting over. */await broadcast({type:"failed",message:String(e)});throw e}})()));
 self.addEventListener("activate",event=>event.waitUntil((async()=>{await self.clients.claim();for(const k of await caches.keys())if(owned(k)&&k!==CACHE)await caches.delete(k);await broadcast({type:"ready"});})()));
 self.addEventListener("fetch",event=>{
  if(event.request.method!=="GET")return;const url=new URL(event.request.url);const nav=event.request.mode==="navigate"&&url.href.startsWith(self.registration.scope);

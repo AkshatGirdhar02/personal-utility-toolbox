@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.1 — Offline setup reliability
+
+- Retain verified downloads if initial setup or an update is interrupted; retry resumes the same cache.
+- Try a second CDN for the identical pinned media engine, verifying its existing SHA-256 checksum.
+- Provide clearer status when downloading a large media engine and when retrying setup.
+
 ## 1.5 — Mobile experience and reliable support
 
 - New compact branded dashboard, category chips, last-opened resume and mobile quick navigation.

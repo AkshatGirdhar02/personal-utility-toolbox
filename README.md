@@ -1,6 +1,6 @@
 # Personal Utility Toolbox
 
-Version 1.5 · 49 utilities. A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
+Version 1.5.1 · 49 utilities. A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
 
 **Status:** early public beta; real-device iOS testing is pending. Do not rely on it for critical document conversion without checking the output.
 
@@ -19,7 +19,7 @@ Browse categories, search, favorites and recent tools. The mobile quick-navigati
 The public community panel retrieves GitHub repository stars and downloadable release ZIP totals only when requested. Counts are download events (not unique people or browser installs); older browser installations cannot be reconstructed. Requests go directly to GitHub and do not include a tool name or document content. No analytics beacon or install tracker is added. A release ZIP is intended for archival or self-hosting (serve via HTTPS or localhost); use the Pages link to install on phones.
 
 ## Privacy
-Selected documents, photos, audio, videos, passwords and processing results are handled locally by the application. There is no application account or server-side conversion. Initial setup requests static files from this GitHub Pages site and the pinned FFmpeg and HEIC engine files from jsDelivr; the hosting providers may receive standard request metadata such as IP address. No selected files are sent to these providers. The app verifies SHA-256 checksums of downloaded media engines before using them. External links opened by the user are separate websites. Browser/OS storage behavior and user-selected save/share destinations remain under the user's control.
+Selected documents, photos, audio, videos, passwords and processing results are handled locally by the application. There is no application account or server-side conversion. Initial setup requests static files from this GitHub Pages site and the pinned FFmpeg and HEIC engine files from jsDelivr or unpkg as a checksum-verified fallback; the hosting providers may receive standard request metadata such as IP address. No selected files are sent to these providers. The app verifies SHA-256 checksums of downloaded media engines before using them. External links opened by the user are separate websites. Browser/OS storage behavior and user-selected save/share destinations remain under the user's control.
 
 ## Source layout
 - `index.html`: application UI and tool handlers
@@ -35,7 +35,7 @@ Selected documents, photos, audio, videos, passwords and processing results are 
 Run `python -m http.server 8000` from the repository root and open http://localhost:8000/ in a supported browser. The first setup needs a network connection for the pinned upstream media engines. The static app must be served through HTTPS (or localhost), not opened as an HTML attachment.
 
 ## Known limitations
-iOS and Android restrict filesystem operations, and heavy models/media can exceed phone memory. PDF-to-Word is best effort, not a guaranteed exact reconstruction. Offline cache persistence depends on the browser and available storage. Initial CDN availability is required for the three media assets. Camera and file access require browser permissions. A privacy and dependency review is not legal certification.
+iOS and Android restrict filesystem operations, and heavy models/media can exceed phone memory. PDF-to-Word is best effort, not a guaranteed exact reconstruction. Offline cache persistence depends on the browser and available storage. Initial availability of at least one supported CDN is required for the three media assets. Camera and file access require browser permissions. A privacy and dependency review is not legal certification.
 
 ## Deployment
 Repository Settings → Pages → Deploy from a branch → main → /(root) → Save. Wait for GitHub to report a published URL. Then test on real Android and iPhone devices, online first, and again in airplane mode.
