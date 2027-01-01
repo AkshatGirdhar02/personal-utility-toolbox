@@ -1,3 +1,9 @@
+## 2.0.0 – 1 January 2027
+
+- Original short launch animation with reduced-motion and opt-out support.
+- Category discovery cards, new tools collection, drawer jumps, related tools and release metadata.
+- Local focus timer and secure random picker / number generator.
+
 ## 1.9.0
 
 - Dedicated installation guide and offline troubleshooting.
