@@ -1,3 +1,9 @@
+## 2.1.0 – 1 January 2027
+
+- Longer motion-aware launch animation, optional in-context onboarding, and rotating daily tool recommendations.
+- Dedicated feedback and ideas form, separate from bug reports.
+- Archive download statistics now on demand, explicitly not unique people or installations.
+
 ## 2.0.0 – 1 January 2027
 
 - Original short launch animation with reduced-motion and opt-out support.

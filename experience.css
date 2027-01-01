@@ -209,3 +209,34 @@ button.is-working{cursor:progress}
 
 @media(max-width:700px){.home-filters{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:thin;padding-bottom:3px}.home-filters button{flex:0 0 auto!important;padding:9px 11px!important}.collection-grid .collection-tile:last-child{grid-column:1/-1;min-height:58px}.experience-hero{padding:18px!important}.experience-hero h1{font-size:34px}}
 @media(max-width:365px){.experience-hero h1{font-size:29px}.collection-grid .collection-tile:last-child{min-height:56px}}
+
+/* 2.1 — welcoming, accessible motion and guided discovery. */
+.brand-launch{animation:brand-out-v21 2.4s both}
+.brand-launch .launch-art{animation:launch-arrive-v21 .95s cubic-bezier(.18,.85,.25,1.15) both}
+.brand-launch .launch-ring{animation:launch-orbit-v21 1.55s ease-out both}
+.brand-launch .launch-ring-two{animation-delay:.16s}
+.brand-launch .launch-name{animation:launch-rise-v21 .7s .42s both}
+.brand-launch .launch-sub{animation:launch-rise-v21 .7s .64s both}
+.launch-progress{width:100px;height:3px;background:#ffffff28;border-radius:9px;overflow:hidden;margin-top:16px;animation:launch-rise-v21 .5s .65s both}
+.launch-progress i{display:block;width:100%;height:100%;background:#baf9dc;transform-origin:left;animation:launch-fill-v21 1.15s .65s both}
+@keyframes brand-out-v21{0%,84%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes launch-arrive-v21{from{transform:scale(.65);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes launch-orbit-v21{0%{transform:scale(.55);opacity:0}30%{opacity:.8}100%{transform:scale(1.12);opacity:.35}}
+@keyframes launch-rise-v21{from{transform:translateY(10px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes launch-fill-v21{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.welcome-tour,.daily-discovery,.community-invite{display:flex;align-items:flex-start;gap:14px;margin:14px 0;padding:16px;border:1px solid var(--line);border-radius:17px;background:var(--paper)}
+.welcome-tour{background:var(--pale);border-color:color-mix(in srgb,var(--green) 30%,var(--line))}
+.welcome-tour[hidden],.tour-layer[hidden]{display:none!important}
+.welcome-symbol,.daily-icon{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:14px;background:var(--pale);color:var(--green);font-size:25px}
+.welcome-symbol{background:var(--paper)}.welcome-tour strong,.daily-copy strong{display:block;font-size:16px}.welcome-tour p,.daily-copy p{margin:5px 0 10px;font-size:13px;color:var(--muted)}
+.welcome-tour .row{gap:7px}.welcome-tour button,.daily-actions button{font-size:12px;padding:9px 12px}.daily-discovery{overflow:hidden;position:relative}.daily-copy{min-width:0}.daily-copy small{color:var(--green);font-size:11px;font-weight:700;display:block;margin-bottom:4px}.daily-actions{display:flex;gap:7px;flex-wrap:wrap}.daily-actions button:first-child{color:var(--green);font-weight:700}
+.daily-discovery.is-changing .daily-copy{animation:launch-rise-v21 .24s both}
+.community-invite{align-items:center;justify-content:space-between;flex-wrap:wrap}.community-invite p{margin:4px 0;color:var(--muted);font-size:13px}
+.feedback-hero{padding:22px;border-radius:18px;margin:0 0 15px;background:linear-gradient(130deg,#0a5549,#197765);color:#f2fff8;overflow:hidden}.feedback-hero h2{margin:8px 0;font-size:24px;color:inherit}.feedback-hero p{color:#e1f4eb;max-width:500px;margin:0 0 12px}.feedback-art{font-size:38px;line-height:1;display:inline-block;position:relative}.feedback-art span{font-size:16px;position:absolute;top:-5px;right:-13px}.feedback-tags{display:flex;gap:6px;flex-wrap:wrap}.feedback-tags span{border:1px solid #ffffff40;padding:5px 10px;border-radius:30px;font-size:11px}
+#feedbackFrameWrap{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:12px}#feedbackFrame{width:100%;border:0;display:block;background:#fff}#feedbackFrameWrap.waiting-frame{height:1px;overflow:hidden;visibility:hidden;margin:0;border:0}#feedbackFrameWrap[hidden]{display:none!important}
+.device-about{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.device-about>div{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.device-about span,.device-about strong{display:block}.device-about span{font-size:11px;color:var(--muted);margin-bottom:5px}.device-about strong{font-size:14px}.archive-details{margin:12px 0}.archive-details summary{cursor:pointer;color:var(--green);font-size:13px;font-weight:600}.archive-details .about-downloads{margin-top:10px}
+.tour-layer{position:fixed;inset:0;z-index:950;overflow:hidden;touch-action:none}.tour-spotlight{position:absolute;border:3px solid #b8f9d9;border-radius:15px;box-shadow:0 0 0 9999px #071c22bb,0 0 0 5px #107c6b;pointer-events:none;transition:none}.tour-dialog{position:absolute;box-sizing:border-box;width:min(350px,calc(100% - 24px));padding:17px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 60px #001b2350;overflow:auto;touch-action:pan-y;overscroll-behavior:contain}.tour-top,.tour-buttons{display:flex;justify-content:space-between;align-items:center;gap:8px}.tour-top button{background:none;border:0;color:var(--muted);font-size:12px;padding:6px}.tour-step-count{font-size:12px;font-weight:700;color:var(--green)}.tour-progress{display:flex;gap:4px;margin:9px 0 13px}.tour-progress i{height:4px;background:var(--line);border-radius:8px;flex:1}.tour-progress i.done{background:var(--green)}.tour-dialog h2{font-size:20px;margin:0 0 8px}.tour-dialog p{font-size:14px;line-height:1.5;margin:0 0 14px;color:var(--muted)}.tour-buttons button{min-height:42px}.tour-buttons button:last-child{min-width:105px}
+@media(max-width:365px){.welcome-tour,.daily-discovery{padding:12px;gap:9px}.welcome-symbol,.daily-icon{width:36px;height:36px}.tour-dialog{padding:13px}.device-about{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.daily-discovery.is-changing .daily-copy{animation:none}.tour-spotlight{transition:none}}
+
+.community-icon{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--pale);color:var(--green);font-size:26px}.community-invite>div:last-child{flex:1;min-width:0}.community-invite button{color:var(--green);font-size:12px;margin-top:4px}

@@ -1,6 +1,6 @@
 (()=>{
 "use strict";
-const $=id=>document.getElementById(id),nav=[...document.querySelectorAll('nav button[data-section]')],byId=new Map(nav.map(b=>[b.dataset.section,b])),name=id=>byId.get(id)?.lastChild.textContent.trim(),valid=id=>byId.has(id),special=new Set(["home","settings","report","installguide"]);
+const $=id=>document.getElementById(id),nav=[...document.querySelectorAll('nav button[data-section]')],byId=new Map(nav.map(b=>[b.dataset.section,b])),name=id=>byId.get(id)?.lastChild.textContent.trim(),valid=id=>byId.has(id),special=new Set(["home","settings","report","installguide","feedback"]);
 let active="home",currentRail="home",routing=false,toastTimer;
 function toast(msg){$("appToast").textContent=msg;$("appToast").hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("appToast").hidden=true,3500)}
 function rail(id){currentRail=id;document.querySelectorAll('[data-rail]').forEach(b=>{if(b.dataset.rail===id)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})}
@@ -15,16 +15,16 @@ document.querySelectorAll('[data-rail]').forEach(b=>b.onclick=()=>{const id=b.da
 function quickFind(){ $("menuToggle").click();requestAnimationFrame(()=>$("menuSearch").focus()) }
 $("quickFindTool").onclick=quickFind;document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"&&!e.altKey){e.preventDefault();quickFind()}});$("clearToolHistory").addEventListener("click",recent);
 $("settingsUpdates").onclick=()=>{navigate("home");$("jumpUpdates").click()};
-// Only the number is presented in About. Fetch on demand when settings is opened, never at startup.
+// Only the number is presented in About. Fetch on manual refresh, never at startup.
 let countBusy=false,countAt=0;
 async function loadDownloads(force=false){
  if(countBusy||(!force&&Date.now()-countAt<15*60*1000))return;
- if(!navigator.onLine){$("downloadStatus").textContent="Offline · connect to refresh. Counts archive downloads, not installations.";return}
+ if(!navigator.onLine){$("downloadStatus").textContent="Offline · connect to refresh. Counts ZIP archive download events, including repeat downloads, not unique installations.";return}
  countBusy=true;const button=$("refreshDownloads");button.disabled=true;button.classList.add("is-working");button.setAttribute("aria-busy","true");$("downloadStatus").textContent="Loading download count…";
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
- try{let total=0,complete=false;for(let page=1;page<=5;page++){const res=await fetch("https://api.github.com/repos/AkshatGirdhar02/personal-utility-toolbox/releases?per_page=100&page="+page,{credentials:"omit",cache:"no-store",signal:controller.signal});if(!res.ok)throw Error("Count unavailable");const data=await res.json();if(!Array.isArray(data))throw Error("Invalid count");for(const r of data)for(const a of r.assets||[])if(/^Toolbox-.*\.zip$/i.test(a.name)&&Number.isSafeInteger(a.download_count))total+=a.download_count;if(data.length<100){complete=true;break}}if(!complete)throw Error("Count incomplete");$("downloadCount").textContent=total.toLocaleString();$("downloadStatus").textContent="Archive download events, not installed apps.";countAt=Date.now()}catch{$("downloadStatus").textContent="Could not refresh count. Try again later."}finally{clearTimeout(timer);countBusy=false;button.disabled=false;button.classList.remove("is-working");button.removeAttribute("aria-busy")}
+ try{let total=0,complete=false;for(let page=1;page<=5;page++){const res=await fetch("https://api.github.com/repos/AkshatGirdhar02/personal-utility-toolbox/releases?per_page=100&page="+page,{credentials:"omit",cache:"no-store",signal:controller.signal});if(!res.ok)throw Error("Count unavailable");const data=await res.json();if(!Array.isArray(data))throw Error("Invalid count");for(const r of data)for(const a of r.assets||[])if(/^Toolbox-.*\.zip$/i.test(a.name)&&Number.isSafeInteger(a.download_count))total+=a.download_count;if(data.length<100){complete=true;break}}if(!complete)throw Error("Count incomplete");$("downloadCount").textContent=total.toLocaleString();$("downloadStatus").textContent="ZIP archive download events, including repeat downloads. Not unique people or installed apps.";countAt=Date.now()}catch{$("downloadStatus").textContent="Could not refresh count. Try again later."}finally{clearTimeout(timer);countBusy=false;button.disabled=false;button.classList.remove("is-working");button.removeAttribute("aria-busy")}
 }
-$("refreshDownloads").onclick=()=>loadDownloads(true);byId.get("settings").addEventListener("click",()=>loadDownloads());
+$("refreshDownloads").onclick=()=>loadDownloads(true);
 async function shareTool(){const url=new URL(location.href);url.hash=active;url.search="";try{if(navigator.share){await navigator.share({title:name(active)+" · Toolbox",url:url.href})}else{await navigator.clipboard.writeText(url.href);toast("Tool link copied")}}catch(e){if(e.name!=="AbortError"){toast("Could not copy automatically. Share this page's URL.")}}}
 $("shareCurrent").onclick=shareTool;
 const chips=$("categoryChips"),select=$("homeCategory"),choices=[...select.options].map(o=>o.value);
@@ -54,7 +54,7 @@ routeFromHash();recent();
 /* 2.0 — section discovery and release information; no analytics or remote requests. */
 (()=>{
 "use strict";
-const $=id=>document.getElementById(id),groups=[...document.querySelectorAll("nav .nav-group")],nav=[...document.querySelectorAll("nav button[data-section]")],map=new Map(nav.map(b=>[b.dataset.section,b])),special=new Set(["home","settings","report","installguide"]);
+const $=id=>document.getElementById(id),groups=[...document.querySelectorAll("nav .nav-group")],nav=[...document.querySelectorAll("nav button[data-section]")],map=new Map(nav.map(b=>[b.dataset.section,b])),special=new Set(["home","settings","report","installguide","feedback"]);
 const categoryInfo={
  "PDF & documents":["▱","blue","PDFs", "Edit and convert"],
  "Presentations":["▤","amber","Slides","PowerPoint tools"],
@@ -76,5 +76,65 @@ const related={pdf:["pdfcompress","pdforganize","pdfword"],pdfcompress:["pdf","p
 for(const b of nav){const id=b.dataset.section;if(special.has(id))continue;const section=$(id);if(!section)continue;const ids=related[id]||[...b.closest(".nav-group").querySelectorAll("button[data-section]")].map(v=>v.dataset.section).filter(x=>x!==id).slice(0,3);if(!ids.length)continue;const panel=document.createElement("div");panel.className="related-tools";const h=document.createElement("h3");h.textContent="You might also need";const row=document.createElement("div");row.className="row";for(const dest of ids){const target=map.get(dest);if(!target)continue;const button=document.createElement("button");button.type="button";button.textContent=target.lastChild.textContent.trim()+" →";button.onclick=()=>go(dest);row.append(button)}panel.append(h,row);section.append(panel)}
 const motion=matchMedia("(prefers-reduced-motion: reduce)"),checkbox=$("launchMotion"),launch=$("brandLaunch");let enabled=true;try{enabled=localStorage.getItem("toolbox-launch-motion")!=="off"}catch{}checkbox.checked=enabled;
 function status(){checkbox.disabled=motion.matches;$("launchPreview").disabled=motion.matches;$("launchMotionStatus").textContent=motion.matches?"Reduced motion is enabled on your device.":enabled?"Launch animation enabled.":"Launch animation disabled."}
-let previewTimer;checkbox.onchange=()=>{enabled=checkbox.checked;try{localStorage.setItem("toolbox-launch-motion",enabled?"on":"off")}catch{}status()};$("launchPreview").onclick=()=>{if(motion.matches)return;clearTimeout(previewTimer);launch.hidden=true;void launch.offsetWidth;launch.hidden=false;previewTimer=setTimeout(()=>launch.hidden=true,1000)};if(motion.addEventListener)motion.addEventListener("change",status);else motion.addListener(status);status();
+let previewTimer;checkbox.onchange=()=>{enabled=checkbox.checked;try{localStorage.setItem("toolbox-launch-motion",enabled?"on":"off")}catch{}status()};$("launchPreview").onclick=()=>{if(motion.matches)return;clearTimeout(previewTimer);launch.hidden=true;void launch.offsetWidth;launch.hidden=false;previewTimer=setTimeout(()=>launch.hidden=true,2400)};if(motion.addEventListener)motion.addEventListener("change",status);else motion.addListener(status);status();
+})();
+
+/* 2.1 — local, optional onboarding and daily discovery. */
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id),nav=[...document.querySelectorAll("nav button[data-section]")],map=new Map(nav.map(b=>[b.dataset.section,b])),go=id=>map.get(id)?.click(),title=id=>map.get(id)?.lastChild.textContent.trim(),motion=matchMedia("(prefers-reduced-motion: reduce)");
+const welcome=$("tourWelcome"),layer=$("tourLayer"),dialog=$("tourDialog"),spot=$("tourSpotlight"),key="toolbox-tour-v1";
+let seen=false;try{seen=localStorage.getItem(key)==="seen"}catch{}welcome.hidden=seen;
+const steps=[
+ ["#menuToggle","Everything in one place","Open this menu anytime to find every utility, settings and help."],
+ ["#homeSearch","Find anything quickly","Search by a task or tool name, such as compress PDF or resize a photo."],
+ ["#collectionGrid .collection-tile:first-child","Explore by category","Browse groups of related tools when you are not sure what to search for."],
+ ['[data-home-mode="favorites"]',"Keep your favorites close","Tap the star on a tool card to save it. Find saved tools here or in the bottom navigation."],
+ ["#dailyDiscovery","Discover something useful","A different tool is suggested every day. Tap Another to explore more, even offline."],
+ ["#jumpUpdates","Stay up to date","Check your installed version, offline readiness and updates here."],
+ ["#homeFeedback","Help shape Toolbox","Share an idea, a rating or feedback here. Use Report an issue for a bug."]
+];
+let step=-1,prior=null,locked=[],positionRaf=0;
+function remember(){seen=true;welcome.hidden=true;try{localStorage.setItem(key,"seen")}catch{}}
+function target(){return document.querySelector(steps[step]?.[0]||"#menuToggle")}
+function place(){
+ if(step<0)return;
+ const w=window.innerWidth,h=window.innerHeight,r=target()?.getBoundingClientRect(),pad=7;
+ const x=r?Math.max(pad,r.left-pad):w/2-12,y=r?Math.max(pad,r.top-pad):h/2-12;
+ const right=r?Math.min(w-pad,r.right+pad):w/2+12,bottom=r?Math.min(h-pad,r.bottom+pad):h/2+12;
+ Object.assign(spot.style,{left:x+"px",top:y+"px",width:Math.max(0,right-x)+"px",height:Math.max(0,bottom-y)+"px"});
+ dialog.style.maxHeight=Math.max(100,h-24)+"px";
+ const dw=dialog.offsetWidth,dh=dialog.offsetHeight,below=h-bottom-18,above=y-18;
+ let top=below>=dh?bottom+12:above>=dh?y-dh-12:Math.max(12,Math.min(h-dh-12,below>=above?bottom+12:y-dh-12));
+ dialog.style.top=top+"px";dialog.style.left=Math.max(12,Math.min(w-dw-12,(x+right-dw)/2))+"px";
+}
+function schedule(){cancelAnimationFrame(positionRaf);positionRaf=requestAnimationFrame(place)}
+function show(i){
+ step=i;$("tourStepCount").textContent="Step "+(i+1)+" of "+steps.length;$("tourTitle").textContent=steps[i][1];$("tourDescription").textContent=steps[i][2];
+ $("tourProgress").replaceChildren(...steps.map((_,j)=>{const s=document.createElement("i");if(j<=i)s.className="done";return s}));
+ $("tourBack").disabled=i===0;$("tourNext").textContent=i===steps.length-1?"Finish ✓":"Next →";
+ target()?.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"});place();schedule();$("tourNext").focus({preventScroll:true});
+}
+function start(){
+ if(step>=0)return;prior=document.activeElement;go("home");$("homeSearch").value="";$("homeSearch").dispatchEvent(new Event("input"));document.querySelector('[data-home-mode="suggested"]')?.click();
+ welcome.hidden=true;layer.hidden=false;locked=[...document.querySelectorAll("#mainContent,.mobile-rail")].map(node=>[node,node.inert]);locked.forEach(([node])=>node.inert=true);show(0);
+}
+function finish(){
+ if(step<0)return;step=-1;layer.hidden=true;cancelAnimationFrame(positionRaf);locked.forEach(([node,inert])=>node.inert=inert);locked=[];remember();
+ if(prior?.offsetParent&&!prior.closest("[inert]"))prior.focus({preventScroll:true});else $("menuToggle").focus({preventScroll:true});prior=null;
+}
+for(const id of ["tourStart","tourStartSettings","drawerTour"])$(id).onclick=start;
+$("tourSkipWelcome").onclick=remember;$("tourSkip").onclick=finish;$("tourBack").onclick=()=>{if(step>0)show(step-1)};$("tourNext").onclick=()=>{if(step===steps.length-1)finish();else show(step+1)};
+window.addEventListener("resize",()=>{if(step>=0)target()?.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"});schedule()});window.addEventListener("scroll",schedule,true);
+window.visualViewport?.addEventListener("resize",schedule);
+document.addEventListener("keydown",e=>{if(step<0)return;if(e.key==="Escape"){e.preventDefault();finish()}else if(e.key==="Tab"){const nodes=[...dialog.querySelectorAll("button:not([disabled])")];if(e.shiftKey&&document.activeElement===nodes[0]){e.preventDefault();nodes.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===nodes.at(-1)){e.preventDefault();nodes[0].focus()}}});
+window.addEventListener("popstate",()=>{if(location.hash&&location.hash!=="#home")finish()});
+const picks=[["scan","Turn a paper document into a clean digital copy."],["imgcompress","Shrink a photo to a size that is easier to share."],["pdfnumbers","Add page numbers to a file before sharing."],["qr","Make a QR for a link, Wi-Fi or contact."],["metaclean","Create photos without original location metadata."],["focustimer","Make time for a focused work session."],["collage","Combine several photos in a single grid."],["pdfword","Convert a PDF to an editable Word document."],["unitconvert","Convert measurements without leaving Toolbox."],["checksum","Check whether two file copies match."],["textdiff","Spot changed lines in two pieces of text."],["randompick","Pick a name or a random number."]].filter(([id])=>map.has(id));
+let offset=0,lastDay=-1;
+function daily(animate=false){const d=new Date(),day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);if(day!==lastDay){lastDay=day;offset=0}const [id,reason]=picks[(day+offset)%picks.length];$("dailyToolName").textContent=title(id);$("dailyToolDescription").textContent=reason;$("dailyToolIcon").textContent=map.get(id).querySelector(".glyph").textContent;$("dailyToolOpen").onclick=()=>go(id);if(animate&&!motion.matches){$("dailyDiscovery").classList.remove("is-changing");void $("dailyDiscovery").offsetWidth;$("dailyDiscovery").classList.add("is-changing")}}
+$("dailyToolNext").onclick=()=>{offset++;daily(true)};daily();document.addEventListener("visibilitychange",()=>{if(!document.hidden)daily()});
+for(const id of ["homeFeedback","aboutFeedback","reportToFeedback"])$(id).onclick=()=>go("feedback");$("feedbackToReport").onclick=()=>go("report");
+const installed=matchMedia("(display-mode: standalone)"),fullscreen=matchMedia("(display-mode: fullscreen)"),minimal=matchMedia("(display-mode: minimal-ui)");
+function mode(){$("aboutInstallMode").textContent=installed.matches||fullscreen.matches||minimal.matches||navigator.standalone===true?"Installed app mode":"Browser mode"}
+for(const m of [installed,fullscreen,minimal])if(m.addEventListener)m.addEventListener("change",mode);else m.addListener(mode);window.addEventListener("appinstalled",mode);mode();
 })();
