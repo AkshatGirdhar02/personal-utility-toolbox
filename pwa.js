@@ -1,7 +1,7 @@
 
 (()=>{"use strict";
 const status=document.getElementById("pwaStatus"),progress=document.getElementById("pwaProgress"),retry=document.getElementById("pwaRetry"),install=document.getElementById("pwaInstall"),check=document.getElementById("pwaCheck"),apply=document.getElementById("pwaApply"),banner=document.getElementById("toolboxUpdateBanner"),updateStatus=document.getElementById("pwaUpdateStatus");
-const APP_VERSION="1.6.0";
+const APP_VERSION="1.7.0";
 let lastCheck=0,checking=false;
 let promptEvent=window.toolboxEarlyInstallPrompt||null,registration=null,applying=false,watched=new WeakSet(),controlled=!!navigator.serviceWorker?.controller;
 function failed(message){status.textContent=message;retry.hidden=false}
@@ -13,20 +13,21 @@ function applyUpdate(){if(!confirm("Save or download any work in progress before
 const $=id=>document.getElementById(id),installHero=$("installHero"),installSettings=$("installSettings"),guide=$("pwaInstallGuide"),installState=$("pwaInstallState"),closeGuide=$("pwaInstallClose");
 const standaloneMode=matchMedia("(display-mode: standalone)"),minimalMode=matchMedia("(display-mode: minimal-ui)"),overlayMode=matchMedia("(display-mode: window-controls-overlay)");
 const ua=navigator.userAgent||"",isIOS=/iPad|iPhone|iPod/i.test(ua)||(/Macintosh|MacIntel/i.test(ua+" "+navigator.platform)&&navigator.maxTouchPoints>1),isAndroid=/Android/i.test(ua);
-let confirmedInstalled=false,promptInFlight=false,accepted=false;
+let confirmedInstalled=false,promptInFlight=false,accepted=false,hideInstall=false;try{hideInstall=localStorage.getItem("toolbox-install-dismissed")==="1"}catch{}
 const inApp=()=>navigator.standalone===true||standaloneMode.matches||minimalMode.matches||overlayMode.matches;
 function dismissGuide(){guide.hidden=true;install.setAttribute("aria-expanded","false")}
 function syncInstall(){
  const installed=inApp()||confirmedInstalled;
- [install,installHero,installSettings].forEach(b=>{if(b){b.hidden=installed;b.disabled=promptInFlight}});
+ [install,installHero,installSettings].forEach(b=>{if(b){b.hidden=installed||hideInstall;b.disabled=promptInFlight}});$("pwaHideInstall").hidden=installed||hideInstall;
+ if(hideInstall&&!installed){dismissGuide();installState.textContent="Install prompts hidden on this browser. Open Toolbox from your Home Screen. You can show installation help in Settings.";return}
  if(installed){dismissGuide();installState.textContent=inApp()?"✓ Toolbox is running as an installed app.":"✓ Toolbox was installed. Open it from your home screen or launcher.";return;}
- installState.textContent=accepted?"Installation was accepted. Look for Toolbox on your home screen or launcher.":isIOS?"Add Toolbox using your browser's Share menu. Tap Install app for the steps.":promptEvent?"Ready to install. Tap Install app to open your browser's installation prompt.":"Tap Install app for the installation steps on this device.";
+ installState.textContent=accepted?"Installation was accepted. Look for Toolbox on your home screen or launcher.":isIOS?"Safari browser mode. If Toolbox is already on your Home Screen, open its icon instead. Tap Install app for the steps.":promptEvent?"Ready to install. Tap Install app to open your browser's installation prompt.":"Tap Install app for the installation steps on this device.";
 }
 function steps(title,subtitle,items,tip){
  $("pwaInstallTitle").textContent=title;$("pwaInstallSubtitle").textContent=subtitle;$("pwaInstallSteps").replaceChildren(...items.map(str=>{const li=document.createElement("li");li.textContent=str;return li}));$("pwaInstallTip").textContent=tip;guide.hidden=false;install.setAttribute("aria-expanded","true");
 }
 function showInstallGuide(){
- if(isIOS)steps("Install on iPhone or iPad","Safari installation guide",["Open Toolbox in Safari (not inside another app's browser).","Tap Share (the square with an upward arrow). If hidden, open the Page Menu or More menu, then Share.","Scroll down and tap Add to Home Screen. If available, turn on Open as Web App.","Tap Add. Open the new Toolbox icon from your Home Screen."],"If Add to Home Screen is missing, use Edit Actions in the Share menu to make it visible.");
+ if(isIOS)steps("Install on iPhone or iPad","Safari installation guide",["Open Toolbox in Safari (not inside another app's browser).","Tap Share (the square with an upward arrow). If hidden, open the Page Menu or More menu, then Share.","Scroll down and tap Add to Home Screen. If available, turn on Open as Web App.","Tap Add. Open the new Toolbox icon from your Home Screen."],"If you see Safari's address bar when opening the Home Screen icon, it may be a shortcut. Re-add it with Open as Web App enabled (where offered). If Add to Home Screen is missing, use Edit Actions.");
  else if(isAndroid)steps("Install on Android","Chrome installation guide",["Open this Toolbox link in Chrome.","Tap the three-dot menu beside the address bar.","Choose Install app, Install and create shortcut, or Add to Home screen. Select Install if offered.","Confirm, then launch Toolbox from your home screen or app drawer."],"If the app is already installed, use its existing icon. If only a shortcut is offered, Chrome may not yet have made a native installation available.");
  else steps("Install Toolbox on this device","Browser installation guide",["Open Toolbox in Chrome or Edge, or Safari on your Apple device.","Look for an install icon in the address bar or an Install app / Apps option in the browser menu.","Confirm the installation or add the website to your home screen if that is the available option."],"If you are using a private window or an in-app browser, open the link in your regular browser. Some browsers only support shortcuts.");
  guide.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});
@@ -43,7 +44,7 @@ async function requestInstall(){
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();if(!inApp()&&!confirmedInstalled){promptEvent=e;accepted=false;syncInstall()}});
 window.addEventListener("appinstalled",()=>{confirmedInstalled=true;promptEvent=null;window.toolboxEarlyInstallPrompt=null;syncInstall()});
 for(const media of [standaloneMode,minimalMode,overlayMode]){if(media.addEventListener)media.addEventListener("change",syncInstall);else media.addListener?.(syncInstall)}
-install.onclick=requestInstall;installHero.onclick=routeInstall;installSettings.onclick=routeInstall;closeGuide.onclick=()=>{dismissGuide();install.focus({preventScroll:true})};syncInstall();
+install.onclick=requestInstall;installHero.onclick=routeInstall;installSettings.onclick=routeInstall;closeGuide.onclick=()=>{dismissGuide();install.focus({preventScroll:true})};$("pwaHideInstall").onclick=()=>{hideInstall=true;try{localStorage.setItem("toolbox-install-dismissed","1")}catch{}syncInstall()};$("installHelp").onclick=()=>{if(inApp()){navigateHome();installState.scrollIntoView({block:"center"});return}hideInstall=false;try{localStorage.removeItem("toolbox-install-dismissed")}catch{}syncInstall();navigateHome();showInstallGuide()};function navigateHome(){document.querySelector('nav button[data-section="home"]').click()}syncInstall();
 document.getElementById("toolboxUpdateLater").onclick=()=>banner.hidden=true;
 document.getElementById("toolboxUpdateNow").onclick=apply.onclick=applyUpdate;
 navigator.serviceWorker?.addEventListener("controllerchange",()=>{if(applying){location.reload();return}if(controlled){offer();updateStatus.textContent="A newer version is active. Save work and reopen to see the changes."}else controlled=true});

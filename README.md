@@ -1,6 +1,6 @@
 # Personal Utility Toolbox
 
-Version 1.6.0 · 54 utilities. A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
+Version 1.7.0 · 58 utilities. A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
 
 **Status:** early public beta; real-device iOS testing is pending. Do not rely on it for critical document conversion without checking the output.
 
@@ -19,7 +19,7 @@ The install button is always available in the browser view, including the home a
 ## Home and release packages
 Browse categories, search, favorites and recent tools. The mobile quick-navigation bar works offline. A tool-specific link carries only its tool ID, not any input or output. The issue form shows loading, slow-connection recovery, and confirmed submission status. No Tally paid customization is enabled.
 
-The app does not display community statistics or track installs. A release ZIP is intended for archival or self-hosting (serve via HTTPS or localhost); use the Pages link to install on phones. The release panel is local and links to GitHub only when requested.
+Appearance & about displays the public release archive download count when online; this is not a count of PWA installs. No install tracking is added. Release and repository links are not shown in the app. The public GitHub Pages code remains publicly accessible. Use the Pages link to install on phones.
 
 ## Privacy
 Selected documents, photos, audio, videos, passwords and processing results are handled locally by the application. There is no application account or server-side conversion. Initial setup requests static files from this GitHub Pages site and the pinned FFmpeg and HEIC engine files from jsDelivr or unpkg as a checksum-verified fallback; the hosting providers may receive standard request metadata such as IP address. No selected files are sent to these providers. The app verifies SHA-256 checksums of downloaded media engines before using them. External links opened by the user are separate websites. Browser/OS storage behavior and user-selected save/share destinations remain under the user's control.
@@ -74,3 +74,9 @@ Update checks read the small release-version file first. The service worker stor
 Public statistics have been removed from the app. Repository owners can use GitHub Insights > Traffic for repository views and clones; public release asset download counts are available via GitHub's release API and are not PWA installation counts. The app does not track installs.
 
 Search discovery: the canonical page and sitemap are ready for Google Search Console submission; indexing and ranking are not guaranteed.
+
+### Version 1.7.0
+
+- On iPhone, use Share → Add to Home Screen → Open as Web App, then launch from the home screen. Safari cannot reliably determine whether the separate home screen app is installed. Hide install prompts manually if necessary.
+- UPI QR codes offer the system chooser and explicit payment-app shortcuts. Installed app support varies; copy the UPI ID or save the QR for manual payment. Always verify the recipient and amount in your payment app.
+- High-contrast orange scanner crop handles; PDF page numbering, local photo metadata cleaning, line-by-line text comparison and a bounded experimental speaker tone (not a charging-port moisture remedy).

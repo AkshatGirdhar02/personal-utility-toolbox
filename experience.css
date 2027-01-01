@@ -81,3 +81,17 @@ button.is-working{cursor:progress}
 #releasePanel a{color:var(--green);font-weight:600;overflow-wrap:anywhere}
 #pctResult,#billResult,#tsResult,#tsDateResult{overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){button.is-working::before{animation:none}}
+
+.payment-options{margin-top:16px;padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.payment-options h3{margin:0 0 8px}
+.payment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.payment-grid button{min-height:44px;white-space:normal}
+.about-downloads{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
+.about-downloads strong{font-size:25px;color:var(--green);font-variant-numeric:tabular-nums}.about-downloads p{grid-column:1/-1;margin:0}
+.about-downloads button{min-width:44px}
+.tone-display{text-align:center}.tone-display strong{font-size:34px;font-variant-numeric:tabular-nums}
+.clean-preview{display:block;max-height:350px;width:auto;max-width:100%;margin:10px auto;border-radius:10px}
+.diff-output{font-family:monospace;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:480px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.diff-output div{padding:5px 9px;min-height:1.7em;border-bottom:1px solid var(--line)}
+.diff-added{background:#d6f5e1;color:#124d2e}.diff-removed{background:#ffe2e2;color:#7a2020}
+:root[data-theme=dark] .diff-added{background:#123c2b;color:#bdf4cf}:root[data-theme=dark] .diff-removed{background:#4e2529;color:#ffd2d2}

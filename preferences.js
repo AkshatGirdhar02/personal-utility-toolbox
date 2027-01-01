@@ -17,7 +17,7 @@ get("themeQuick").addEventListener("click",()=>choose(root.dataset.theme==="dark
 if(media.addEventListener)media.addEventListener("change",applyTheme);else media.addListener(applyTheme);applyTheme();
 get("aboutReport").onclick=()=>document.querySelector('nav button[data-section="report"]').click();
 // Feedback is opt-in. Form fields and submission payloads are never retained by Toolbox.
-const FORM_ID="GeLalz",APP_VERSION="1.6.0",configured=/^[A-Za-z0-9]{4,20}$/.test(FORM_ID);
+const FORM_ID="GeLalz",APP_VERSION="1.7.0",configured=/^[A-Za-z0-9]{4,20}$/.test(FORM_ID);
 let previousTool="General / app issue",loadedTool="",state="idle",timer=0,frameLoaded=false;
 const open=get("reportOpen"),external=get("reportExternal"),frame=get("reportFrame"),connection=get("reportConnection"),wrap=get("reportFrameWrap"),loading=get("reportLoading"),retry=get("reportRetry"),reveal=get("reportReveal"),fresh=get("reportNew"),success=get("reportSuccess");
 function reportURL(embed){const u=new URL("https://tally.so/"+(embed?"embed/":"r/")+FORM_ID);u.searchParams.set("tool",previousTool);u.searchParams.set("version",APP_VERSION);if(embed){u.searchParams.set("hideTitle","1");u.searchParams.set("alignLeft","1");u.searchParams.set("dynamicHeight","1")}return u.href}

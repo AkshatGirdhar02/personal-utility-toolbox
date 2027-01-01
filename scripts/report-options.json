@@ -12,6 +12,7 @@
   "PDF password remover",
   "PDF watermark creator",
   "PDF signer",
+  "PDF page numbers",
   "Document scanner",
   "Text extractor",
   "PowerPoint to PDF",
@@ -33,6 +34,7 @@
   "GIF creator",
   "Watermark remover",
   "Photo redaction",
+  "Photo metadata cleaner",
   "QR code creator",
   "QR code scanner",
   "Barcode generator & scanner",
@@ -54,5 +56,7 @@
   "CSV & JSON converter",
   "File checksum verifier",
   "Timestamp converter",
+  "Speaker water eject tone",
+  "Text comparison",
   "Other / utility not listed"
 ]

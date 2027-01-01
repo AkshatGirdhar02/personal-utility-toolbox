@@ -1,3 +1,10 @@
+## 1.7.0
+
+- Remove release archive links from app; show only archive download count in About.
+- Improve iOS installation guidance and UPI app choices; preserve Android chooser.
+- Make document-scanner corner handles high contrast.
+- Add PDF page numbers, photo metadata cleaner, text comparison and experimental speaker tone.
+
 ## 1.6.0
 
 - Reuse verified assets across app versions; quick version checks and bounded parallel resource preparation.
