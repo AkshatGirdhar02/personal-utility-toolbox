@@ -1,6 +1,6 @@
 # Personal Utility Toolbox
 
-Version 1.8.0 · 58 utilities. A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
+Version 1.9.0 · 62 utilities. A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
 
 **Status:** early public beta; real-device iOS testing is pending. Do not rely on it for critical document conversion without checking the output.
 
@@ -85,3 +85,9 @@ Search discovery: the canonical page and sitemap are ready for Google Search Con
 
 - UPI scanner preserves the original payment URI and original photo when provided, validates ambiguous fields, avoids app-specific rewriting of signed links, and explains native QR scanning and bank-side rejection. Toolbox cannot verify payment status or bypass bank restrictions.
 - Compact dashboard, recent shortcuts, searchable hamburger with keyword matching and a keyboard shortcut, clear-search and no-results actions, and improved touch controls.
+
+### Version 1.9.0
+
+- Dedicated platform installation guide with steps for Android Chrome, iPhone Safari, Open as Web App, offline verification, updates and troubleshooting.
+- Add local image collage, audio trimmer (browser-decoded WAV export), visual screen pixel check and touchscreen pointer-grid test.
+- Improve category icon accents and show failing offline resource names; continue caching other resources after a failed download.

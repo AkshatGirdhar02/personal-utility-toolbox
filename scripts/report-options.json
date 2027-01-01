@@ -34,11 +34,13 @@
   "GIF creator",
   "Watermark remover",
   "Photo redaction",
+  "Image collage maker",
   "Photo metadata cleaner",
   "QR code creator",
   "QR code scanner",
   "Barcode generator & scanner",
   "Video converter",
+  "Audio trimmer",
   "Audio converter",
   "Offline speech to text",
   "Subtitle generator",
@@ -57,6 +59,8 @@
   "File checksum verifier",
   "Timestamp converter",
   "Speaker water eject tone",
+  "Screen pixel tester",
+  "Touchscreen tester",
   "Text comparison",
   "Other / utility not listed"
 ]

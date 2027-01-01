@@ -1,7 +1,7 @@
 
 (()=>{"use strict";
 const status=document.getElementById("pwaStatus"),progress=document.getElementById("pwaProgress"),retry=document.getElementById("pwaRetry"),install=document.getElementById("pwaInstall"),check=document.getElementById("pwaCheck"),apply=document.getElementById("pwaApply"),banner=document.getElementById("toolboxUpdateBanner"),updateStatus=document.getElementById("pwaUpdateStatus");
-const APP_VERSION="1.8.0";
+const APP_VERSION="1.9.0";
 let lastCheck=0,checking=false;
 let promptEvent=window.toolboxEarlyInstallPrompt||null,registration=null,applying=false,watched=new WeakSet(),controlled=!!navigator.serviceWorker?.controller;
 function failed(message){status.textContent=message;retry.hidden=false}
@@ -17,7 +17,7 @@ let confirmedInstalled=false,promptInFlight=false,accepted=false,hideInstall=fal
 const inApp=()=>navigator.standalone===true||standaloneMode.matches||minimalMode.matches||overlayMode.matches;
 function dismissGuide(){guide.hidden=true;install.setAttribute("aria-expanded","false")}
 function syncInstall(){
- const installed=inApp()||confirmedInstalled;
+ const installed=inApp()||confirmedInstalled;$("guideInstallNow").hidden=installed||hideInstall;$("guideInstallNow").disabled=promptInFlight;$("guideRestorePrompts").hidden=installed||!hideInstall;
  [install,installHero,installSettings].forEach(b=>{if(b){b.hidden=installed||hideInstall;b.disabled=promptInFlight}});$("pwaHideInstall").hidden=installed||hideInstall;
  if(hideInstall&&!installed){dismissGuide();installState.textContent="Install prompts hidden on this browser. Open Toolbox from your Home Screen. You can show installation help in Settings.";return}
  if(installed){dismissGuide();installState.textContent=inApp()?"✓ Toolbox is running as an installed app.":"✓ Toolbox was installed. Open it from your home screen or launcher.";return;}
@@ -44,11 +44,21 @@ async function requestInstall(){
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();if(!inApp()&&!confirmedInstalled){promptEvent=e;accepted=false;syncInstall()}});
 window.addEventListener("appinstalled",()=>{confirmedInstalled=true;promptEvent=null;window.toolboxEarlyInstallPrompt=null;syncInstall()});
 for(const media of [standaloneMode,minimalMode,overlayMode]){if(media.addEventListener)media.addEventListener("change",syncInstall);else media.addListener?.(syncInstall)}
-install.onclick=requestInstall;installHero.onclick=routeInstall;installSettings.onclick=routeInstall;closeGuide.onclick=()=>{dismissGuide();install.focus({preventScroll:true})};$("pwaHideInstall").onclick=()=>{hideInstall=true;try{localStorage.setItem("toolbox-install-dismissed","1")}catch{}syncInstall()};$("installHelp").onclick=()=>{if(inApp()){navigateHome();installState.scrollIntoView({block:"center"});return}hideInstall=false;try{localStorage.removeItem("toolbox-install-dismissed")}catch{}syncInstall();navigateHome();showInstallGuide()};function navigateHome(){document.querySelector('nav button[data-section="home"]').click()}syncInstall();
+install.onclick=requestInstall;installHero.onclick=routeInstall;installSettings.onclick=routeInstall;closeGuide.onclick=()=>{dismissGuide();install.focus({preventScroll:true})};$("pwaHideInstall").onclick=()=>{hideInstall=true;try{localStorage.setItem("toolbox-install-dismissed","1")}catch{}syncInstall()};function navigateHome(){document.querySelector('nav button[data-section="home"]').click()}
+function openFullGuide(){document.querySelector('nav button[data-section="installguide"]').click();refreshGuideStatus()}
+for(const id of ["installHelp","homeInstallGuide","setupInstallGuide"])$(id).onclick=openFullGuide;
+$("guideInstallNow").onclick=routeInstall;
+$("guideRestorePrompts").onclick=()=>{hideInstall=false;try{localStorage.removeItem("toolbox-install-dismissed")}catch{}syncInstall();refreshGuideStatus()};
+$("guideAndroidJump").onclick=()=>$("guideAndroid").scrollIntoView({block:"start",behavior:"smooth"});
+$("guideIOSJump").onclick=()=>$("guideIOS").scrollIntoView({block:"start",behavior:"smooth"});
+$("guideOffline").onclick=()=>{navigateHome();$("jumpUpdates").click()};
+$("guideCopyLink").onclick=async()=>{const url=new URL("./",location.href).href;try{await navigator.clipboard.writeText(url);$("guideCopyStatus").textContent="Website link copied."}catch{$("guideCopyStatus").textContent=url}};
+function refreshGuideStatus(){$("guideCurrentStatus").textContent=(inApp()?"Running as an installed app. ":confirmedInstalled?"Installation confirmed. Launch the home-screen icon. ":"Running in browser mode. ")+status.textContent}
+new MutationObserver(refreshGuideStatus).observe(status,{childList:true,subtree:true,characterData:true});syncInstall();refreshGuideStatus();
 document.getElementById("toolboxUpdateLater").onclick=()=>banner.hidden=true;
 document.getElementById("toolboxUpdateNow").onclick=apply.onclick=applyUpdate;
 navigator.serviceWorker?.addEventListener("controllerchange",()=>{if(applying){location.reload();return}if(controlled){offer();updateStatus.textContent="A newer version is active. Save work and reopen to see the changes."}else controlled=true});
-navigator.serviceWorker?.addEventListener("message",e=>{const d=e.data;if(d.type==="ready"){ready()}else if(d.type==="downloading"){const resource=d.resource==="ffmpeg-core.wasm"?"media converter engine (about 31 MB)":d.resource==="libheif-bundle.mjs"?"HEIC converter engine":d.resource==="ffmpeg-core.js"?"media converter loader":"application resources";const msg="Downloading "+resource+" · "+d.done+" of "+d.total+" resources cached. Please keep the app open.";if(d.updating&&controlled)updateStatus.textContent=msg;else status.textContent=msg}else if(d.type==="progress"){if(d.updating&&controlled)updateStatus.textContent="Downloading update: "+d.done+" of "+d.total+" resources.";else{progress.value=Math.round(d.done/d.total*100);status.textContent="Preparing offline tools: "+d.done+" of "+d.total+" resources cached. Keep the app open."}}else if(d.type==="update-ready"){if(registration?.waiting)offer()}else if(d.type==="missing"){progress.value=Math.round(d.done/d.total*100);failed("Some offline resources are missing. Reconnect and retry offline setup.")}else if(d.type==="failed"){if(controlled)updateStatus.textContent="An update resource could not be downloaded. Your current version is still usable; check again later.";else failed("A setup resource could not be downloaded. Retry to continue from the resources already cached.")}});
+navigator.serviceWorker?.addEventListener("message",e=>{const d=e.data;if(d.type==="ready"){ready()}else if(d.type==="downloading"){const resource=d.resource==="ffmpeg-core.wasm"?"media converter engine (about 31 MB)":d.resource==="libheif-bundle.mjs"?"HEIC converter engine":d.resource==="ffmpeg-core.js"?"media converter loader":"application resources";const msg="Downloading "+resource+" · "+d.done+" of "+d.total+" resources cached. Please keep the app open.";if(d.updating&&controlled)updateStatus.textContent=msg;else status.textContent=msg}else if(d.type==="progress"){if(d.updating&&controlled)updateStatus.textContent="Downloading update: "+d.done+" of "+d.total+" resources.";else{progress.value=Math.round(d.done/d.total*100);status.textContent="Preparing offline tools: "+d.done+" of "+d.total+" resources cached. Keep the app open."}}else if(d.type==="update-ready"){if(registration?.waiting)offer()}else if(d.type==="missing"){progress.value=Math.round(d.done/d.total*100);failed("Some offline resources are missing. Reconnect and retry offline setup.")}else if(d.type==="failed"){const m=String(d.message||"").match(/Could not download ([^:]+):/),label=m?m[1].slice(0,90):"an application resource";if(controlled)updateStatus.textContent="Could not download "+label+". Your current version is still usable; check again later.";else failed("Could not download "+label+". Retry to continue from the resources already cached.")}});
 async function setup(repair=false){
  retry.hidden=true;if(!("serviceWorker" in navigator)){failed("Offline installation needs HTTPS in a supported browser.");return}
  if(!status.textContent.startsWith("Offline ready"))status.textContent="Checking offline resources. First setup may download around 95 MB.";

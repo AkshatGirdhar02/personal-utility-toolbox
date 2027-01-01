@@ -1,3 +1,9 @@
+## 1.9.0
+
+- Dedicated installation guide and offline troubleshooting.
+- Four new local tools: image collage, audio trimming, screen pixel and touchscreen testing.
+- Category accents, native UPI scanner guidance and improved offline retry behavior.
+
 ## 1.8.0
 
 - Improve payment QR handoff and original QR fallback; prevent ambiguous or modified signed payment links.
