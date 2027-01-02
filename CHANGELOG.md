@@ -1,3 +1,8 @@
+## 3.1.3 — 2 January 2027
+- Network-first online website navigation; complete offline shell remains a safe fallback.
+- All mutable scripts and styles are versioned; website no longer displays manual update prompts.
+- Installed app keeps deliberate update controls; active work is not interrupted.
+
 ## 3.1.2 — 2 January 2027
 - Review workflow defaults to non-mutating rebuild; explicit utility and date required for approval.
 - Live review refresh, canonical offline fallback, clearly disclosed developer reviews.
