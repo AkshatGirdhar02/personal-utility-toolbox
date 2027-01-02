@@ -2,7 +2,7 @@ name: Publish downloadable Toolbox package
 on:
   push:
     branches: [main]
-    paths: [release-version.txt, .github/workflows/publish-package.yml, scripts/release-check.cjs, scripts/product-check.cjs, scripts/voice-check.cjs, scripts/install-check.cjs, scripts/interaction-check.cjs, scripts/voice-question.wav, community-reviews.json]
+    paths: [release-version.txt, .github/workflows/publish-package.yml, scripts/release-check.cjs, scripts/product-check.cjs, scripts/voice-check.cjs, scripts/install-check.cjs, scripts/interaction-check.cjs, scripts/voice-question.wav, scripts/check-community-reviews.py, scripts/approve-community-review.py, community-reviews.json]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -23,6 +23,7 @@ jobs:
         run: |
           set -euo pipefail
           for file in *.js scripts/*.cjs; do node --check "$file"; done
+          python scripts/check-community-reviews.py
           node -e 'const fs=require("fs");const v=fs.readFileSync("release-version.txt","utf8").trim();if(JSON.parse(fs.readFileSync("release-summary.json")).version!==v)process.exit(1);if(!fs.readFileSync("docs/DEVELOPER_GUIDE.md","utf8").includes("Version "+v)||!fs.readFileSync("docs/PROJECT_CONTEXT.md","utf8").includes("v"+v))process.exit(1)'
       - name: Run critical browser regressions
         run: |

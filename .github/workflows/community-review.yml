@@ -1,0 +1,98 @@
+name: Approve or remove a community review
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Approve, remove, or retry Pages deployment"
+        type: choice
+        options: [approve, remove, rebuild]
+        default: approve
+      utility:
+        description: "Exact utility title (e.g. PDF splitter & merger) or ID"
+        type: string
+      stars:
+        description: "Whole number 1-5 (approval only)"
+        type: choice
+        options: ['1','2','3','4','5']
+        default: '5'
+      review:
+        description: "Approved anonymous PUBLIC text only (optional; no private info)"
+        type: string
+      date:
+        description: "Submission date YYYY-MM-DD (approval only)"
+        type: string
+      kind:
+        description: "Community or disclosed developer/test review"
+        type: choice
+        options: [community, developer]
+        default: community
+      review_id:
+        description: "Public review ID (removal only)"
+        type: string
+      confirmed:
+        description: "I checked consent and privacy, or authorize removal/rebuild"
+        type: boolean
+        default: false
+        required: true
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: toolbox-community-review
+  cancel-in-progress: false
+jobs:
+  moderate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+      - name: Validate owner decision and snapshot
+        env:
+          REVIEW_ACTION: ${{ inputs.action }}
+          REVIEW_UTILITY: ${{ inputs.utility }}
+          REVIEW_STARS: ${{ inputs.stars }}
+          REVIEW_TEXT: ${{ inputs.review }}
+          REVIEW_DATE: ${{ inputs.date }}
+          REVIEW_KIND: ${{ inputs.kind }}
+          REVIEW_ID: ${{ inputs.review_id }}
+          REVIEW_CONFIRMED: ${{ inputs.confirmed }}
+        run: |
+          set -euo pipefail
+          test "$REVIEW_CONFIRMED" = true
+          python scripts/check-community-reviews.py
+          if [ "$REVIEW_ACTION" != rebuild ]; then
+            python scripts/approve-community-review.py
+          fi
+          python scripts/check-community-reviews.py
+      - name: Commit only approved public snapshot
+        run: |
+          set -euo pipefail
+          if ! git diff --quiet -- community-reviews.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add community-reviews.json
+            git commit -m "Update approved community reviews"
+            git push origin HEAD:main
+          fi
+      - name: Request Pages build and confirm public review data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo 'Snapshot committed. Requesting the branch-based Pages rebuild.' >> "$GITHUB_STEP_SUMMARY"
+          if ! gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" >/dev/null; then
+            echo 'Pages build request failed. The approved snapshot stays on main; an owner can request a Pages rebuild or run this workflow again with rebuild.' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          for attempt in $(seq 1 24); do
+            if curl -fsSL --max-time 10 "https://akshatgirdhar02.github.io/personal-utility-toolbox/community-reviews.json?review-check=$(date +%s)" -o /tmp/live-reviews.json && cmp -s community-reviews.json /tmp/live-reviews.json; then
+              echo 'Public review snapshot verified. Reopen the listing while online.' >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo 'Pages has not yet served the new snapshot. Check the Pages deployment and rerun rebuild if needed.' >> "$GITHUB_STEP_SUMMARY"
+          exit 1

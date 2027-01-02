@@ -1,1 +1,13 @@
-{"schema":1,"reviews":[]}
+{
+  "schema": 1,
+  "reviews": [
+    {
+      "id": "9d5010ba4574768cda90",
+      "utility": "pdf",
+      "stars": 5,
+      "text": "Developer review: Great app",
+      "date": "2027-01-02",
+      "kind": "developer"
+    }
+  ]
+}
