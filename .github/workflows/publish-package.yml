@@ -2,7 +2,7 @@ name: Publish downloadable Toolbox package
 on:
   push:
     branches: [main]
-    paths: [release-version.txt]
+    paths: [release-version.txt, .github/workflows/publish-package.yml, scripts/release-check.cjs]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   quality:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -32,7 +32,7 @@ jobs:
   publish:
     needs: quality
     if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     permissions:
       contents: write
