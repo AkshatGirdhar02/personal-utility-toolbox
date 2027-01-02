@@ -14,13 +14,13 @@ const lines=["Consulting the council of capes…","Polishing your legendary entr
 const celebrations=["Your superpower? Making everyday tasks look easy.","The legend is officially local. Go make things happen.","Your origin story starts with one handy tool.","No cape required. You already have the essentials.","A hero for the little things that make a big difference.","Your secret identity is ready for action."];
 function random(n){try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}catch{return Math.floor(Math.random()*n)}}
 function select(arr){return arr[random(arr.length)]}
-function renderAlias(){for(const id of ["drawerUsername","settingsUsername"])$(id).textContent=alias||(id==="drawerUsername"?"Choose your alias":"No alias yet");$("assistantHomeGreeting").textContent=alias?"Need a hand, "+alias.split(" ")[0]+"?":"Need a hand?";for(const id of ["drawerAvatar","settingsAvatar"]){$(id).textContent=alias?["✦","⚡","✧","◈","☄","★"][alias.length%6]:"✦"}}
+function renderAlias(){for(const id of ["drawerUsername","settingsUsername"])$(id).textContent=alias||(id==="drawerUsername"?"Choose your alias":"No alias yet");$("assistantHomeGreeting").textContent=alias?"Need a hand, "+alias.split(" ")[0]+"?":"Need a hand?";for(const id of ["drawerAvatar","settingsAvatar"]){$(id).textContent=alias?["✦","⚡","✧","◈","☄","★"][alias.length%6]:"✦"}document.dispatchEvent(new Event("toolbox:alias-change"))}
 function markOffered(){offered=true;try{localStorage.setItem(seenKey,"yes")}catch{}}
 function saveAlias(value){alias=value;markOffered();try{localStorage.setItem(storage,alias)}catch{}renderAlias()}
 renderAlias();
 let modal=null,modalFocus=null,locks=[],previousOverflow="";
 function openModal(id,focus){if(modal||!$("tourLayer").hidden)return false;modalFocus=document.activeElement;if($("utilityDrawer").classList.contains("open"))$("menuClose").click();modal=$(id);modal.hidden=false;locks=[...document.querySelectorAll("#mainContent,.mobile-rail")].map(n=>[n,n.inert]);locks.forEach(([n])=>n.inert=true);previousOverflow=document.body.style.overflow;document.body.style.overflow="hidden";$(focus).focus({preventScroll:true});return true}
-function closeModal(){if(!modal)return;modal.hidden=true;modal=null;locks.forEach(([n,v])=>n.inert=v);locks=[];document.body.style.overflow=previousOverflow;if(modalFocus?.isConnected&&modalFocus.offsetParent&&!modalFocus.closest("[inert]"))modalFocus.focus({preventScroll:true});else $("menuToggle").focus({preventScroll:true});modalFocus=null}
+function closeModal(){if(!modal)return;const wasStudio=modal.id==="studioLayer";modal.hidden=true;modal=null;if(wasStudio)document.dispatchEvent(new Event("toolbox:studio-close"));locks.forEach(([n,v])=>n.inert=v);locks=[];document.body.style.overflow=previousOverflow;if(modalFocus?.isConnected&&modalFocus.offsetParent&&!modalFocus.closest("[inert]"))modalFocus.focus({preventScroll:true});else $("menuToggle").focus({preventScroll:true});modalFocus=null}
 let pendingAlias="",generation=0,used=new Set(),waitTimer=0,stepTimer=0;
 function identityStage(stage){for(const [k,id] of Object.entries({intro:"identityIntro",working:"identityWorking",reveal:"identityReveal"}))$(id).hidden=k!==stage;const dialog=$("identityLayer").querySelector("[role=dialog]");dialog.setAttribute("aria-labelledby",stage==="intro"?"identityTitle":stage==="reveal"?"identityName":"identityLine")}
 function showIdentity(){if(!openModal("identityLayer","identityPick"))return;identityStage("intro");$("identityTitle").textContent=alias?"Ready for a new alter ego?":"A little hero energy.";$("identitySkip").textContent=alias?"Keep my alias":"Skip for now";$("identityPick").focus({preventScroll:true})}
@@ -97,6 +97,7 @@ screentest:["screen dead pixel display colour test","Start a full-screen solid-c
 touchtest:["touchscreen multitouch touch test coverage","Start the touch tester and trace around the grid with your fingers. It reports touches, not hardware repair."],
 textdiff:["compare text difference lines changes","Paste the two text versions and compare; review highlighted additions and removals."],
 focustimer:["focus timer pomodoro work break countdown","Choose a preset or custom minutes, start, pause or reset. Browser background restrictions may affect notifications."],
+tvcast:["cast phone tv television airplay chromecast smart view screen mirror mirroring wireless display","For full-phone mirroring, connect phone and compatible TV to the same Wi-Fi, then use Android Cast/Smart View or iPhone Control Centre → Screen Mirroring. For individual audio/video, open this tool and try the browser’s native remote-media picker. Not every browser, TV or local file supports it."],
 randompick:["random number picker names coin flip choose lottery","Choose numbers, names or coin flip, set options, then generate a random result. It is for everyday selections, not security-critical randomness."]
 };
 const tools=[...byId.keys()].filter(x=>!special.has(x));
@@ -126,24 +127,88 @@ const FAQs=[
  [/\b(who (made|developed|created)|developer|author)\b/,"Personal Utility Toolbox was developed by Akshat Girdhar.",["settings"]],
  [/\b(download count|how many downloads|unique installs)\b/,"Archive downloads are download events, not unique people. The count is in Appearance & about. Toolbox does not track worldwide unique installs.",["settings"]]
 ];
-function answer(q){const n=normalize(q);if(/\b(download count|how many downloads|unique installs)\b/.test(n))return {text:FAQs.at(-1)[1],ids:["settings"]};if(/\b(?:upload(?:ed|ing|s)?|privacy|private data|where (?:are |is )?(?:my )?(?:files|data) (?:stored|saved)|data safe)\b/.test(n))return {text:FAQs[2][1],ids:[]};const ids=choose(q);
- // Explicit utility phrases beat general FAQ words (e.g. offline speech to text).
- const explicit=ids.length&&((normalize(name(ids[0])).split(" ").length>=2&&n.includes(normalize(name(ids[0]))))||(/\b(speech|transcribe|subtitle|encrypt|decrypt|password|pdf|image|photo|qr|barcode|video|audio|pptx?|word|screen|file|zip|text|json|csv|timer|watermark|speaker)\b/.test(n)&&ids.length&&tokenize(q).length>=2));
- if(!explicit)for(const [r,text,links] of FAQs)if(r.test(n))return {text,ids:links};
- if(ids.length){lastTool=ids[0];return {text:name(ids[0])+"\n"+(guide[ids[0]]?.[1]||"Open the tool and follow the controls shown on its page.")+(ids.length>1?"\n\nOther tools that may help:":""),ids}}
- for(const [r,text,links] of FAQs)if(r.test(n))return {text,ids:links};
- if(/^(hi|hello|hey|thanks|thank you)$/.test(n))return {text:"Hello"+(alias?", "+alias:"")+"! Tell me what you want to do—compress a file, scan a QR, convert a document, or explore a tool.",ids:[]};
+// Independent intents are collected, rather than returning at the first match.
+const extras=[
+ [/\b(?:pin(?:ned|ning)?|shortcuts?)\b/,"Pin up to six tools from Appearance & about or use the home shortcut editor; reorder or remove them anytime.",["settings"]],
+ [/\b(?:milestones?|badges?|achievements?|discovery progress)\b/,"Discovery milestones only count tools opened on this device. You can disable or reset them in Appearance & about.",["settings"]],
+ [/\b(?:avatar|accent|personalize|customize|customise|home cards?)\b/,"Customize your avatar, accent and home cards in Appearance & about. Your preferences stay here.",["settings"]],
+ [/\b(?:launch|splash|logo animation|animation)\b/,"Enable or disable the launch animation in Appearance & about. Preview it there, or reopen Home after closing the app. Reduced motion takes priority.",["settings"]],
+ [/\b(?:smart files?|file recommendation|which tool|sample lab|learning lab|demo|practice)\b/,"Smart files recommends tools from filename and type; the Learning Lab offers practice samples. Find both on Home.",["home"]],
+ [/\b(?:assistant|chatbot)\b/,"Ask is your built-in offline guide. Ask about several Toolbox tasks together; no account or online AI is needed. It does not answer general questions.",[]]
+];
+const direct=[
+ [/\b(?:watermark)\b.*\bpdf\b|\bpdf\b.*\bwatermark\b/,"pdfwatermark"],
+ [/\b(?:sign|signature)\b.*\bpdf\b|\bpdf\b.*\b(?:sign|signature)\b/,"pdfsign"],
+ [/\b(?:cast|mirror|mirroring|airplay|chromecast|smart view|wireless display)\b/,"tvcast"],
+ [/\b(?:scan|read|decode|payment|upi|gpay|phonepe)\b.*\bqr\b|\bqr\b.*\b(?:scan|read|decode|payment)\b/,"qrscan"],
+ [/\b(?:create|make|generate)\b.*\bqr\b|\bqr\b.*\b(?:creator|generator)\b/,"qr"],
+ [/\b(?:compress|shrink|reduce|smaller)\b.*\bpdfs?\b|\bpdfs?\b.*\b(?:compress|shrink|reduce|smaller)\b/,"pdfcompress"],
+ [/\b(?:merge|join|combine|split|extract pages?)\b.*\bpdfs?\b|\bpdfs?\b.*\b(?:merge|join|combine|split)\b/,"pdf"],
+ [/\b(?:resize|dimensions|width|height)\b.*\b(?:images?|photos?|jpe?gs?|pngs?)\b/,"image"],
+ [/\b(?:compress|shrink|reduce|smaller)\b.*\b(?:images?|photos?|jpe?gs?|pngs?)\b|\b(?:images?|photos?|jpe?gs?|pngs?)\b.*\b(?:compress|shrink|reduce|smaller)\b/,"imgcompress"],
+ [/\b(?:remove|change|replace)\b.*\bbackground\b/,"background"],
+ [/\b(?:unlock|remove password|decrypt)\b.*\bpdf\b/,"pdfunlock"],
+ [/\b(?:protect|lock|encrypt|add password)\b.*\bpdf\b/,"pdfprotect"]
+];
+function toolResult(id){lastTool=id;return {text:name(id)+"\n"+(guide[id]?.[1]||"Open the tool and follow its controls."),ids:[id]}}
+function answerSingle(q){const n=normalize(q);if(!n)return null;
+ const exact=tools.find(id=>normalize(name(id))===n);if(exact)return toolResult(exact);
+ const results=[];
+ const f=[...FAQs,...extras];
+ // Specific help requests outrank weak keyword matches.
+ const checks=[
+ /\b(?:install|installation|home screen|download app|add to home)\b/,
+ /\b(?:update|updates|version|release|offline ready|offline setup|cache)\b/,
+ /\b(?:privacy|private data|upload(?:ed|ing|s)?|where.*(?:files|data)|stored|storage|data safe|internet|online|offline)\b/,
+ /\b(?:feedback|ratings?|suggestions?|feature requests?|suggest|ideas?)\b/,
+ /\b(?:bugs?|issues?|errors?|not working|broken|problems?)\b/,
+ /\b(?:username|alias|profile|nickname|account)\b/,
+ /\b(?:dark mode|night mode|light mode|theme|appearance|tour|walkthrough|tutorial)\b/,
+ f[7][0],f[8][0],...extras.map(x=>x[0])];
+ for(let i=0;i<f.length;i++)if(checks[i].test(n)){
+   // Offline speech etc. are utility phrases, not a request about network access.
+   if(i===2&&/\b(?:offline speech|offline transcription|offline converter)\b/.test(n)&&!/(?:work|require|need|without|internet|privacy|upload)/.test(n))continue;
+   results.push({text:f[i][1],ids:f[i][2]});
+ }
+ const specific=direct.find(([r])=>r.test(n));
+ const ids=specific?[specific[1]]:choose(q);
+ const strong=ids.length&&(specific||n.includes(normalize(name(ids[0])))||/\b(?:pdf|pdfs|photo|photos|image|images|qr|pptx?|word|audio|video|barcode|zip|json|csv|speech|subtitle|watermark|timestamp|checksum|timer|speaker|heic|password)\b/.test(n)&&tokenize(q).length>=2);
+ if(strong&&!(results.length&&/\b(?:upload|privacy|stored|data safe)\b/.test(n)&&!specific))results.unshift(toolResult(ids[0]));
+ if(results.length)return results;
+ if(ids.length&&tokenize(q).some(t=>!["what","where","who","capital","country","hello","thanks"].includes(t))&&(!/\b(?:capital|weather|news|president)\b/.test(n)))return [toolResult(ids[0])];
+ if(/^(hi|hello|hey|thanks|thank you)$/.test(n))return [{text:"Hey"+(alias?", "+alias:"")+"! Ask about any Toolbox utility or combine a few questions.",ids:[]}];
+ return null
+}
+function answer(q){
+ const n=normalize(q),exact=tools.find(id=>normalize(name(id))===n); if(exact)return toolResult(exact);
+ // Carry shared nouns/actions across conjunctions, e.g. “merge and compress PDFs”.
+ const parts=q.split(/[?;\n]+|\s+(?:and\/or|and|or|also|then)\s+|\s*&\s*/i).map(x=>x.trim()).filter(Boolean);
+ const object=n.match(/\b(pdfs?|images?|photos?|qr(?: codes?)?|videos?|audio|pptx?|word|jpe?gs?|pngs?)\b/)?.[0]||"";
+ const action=n.match(/\b(merge|compress|resize|scan|create|convert|split|unlock|protect)\b/)?.[0]||"";
+ const results=[];
+ for(let part of parts){const pn=normalize(part);
+  if(object&&/^(?:how to |how do i |can i )?(merge|compress|resize|scan|create|split|unlock|protect|convert)(?: it| them)?$/.test(pn))part+=" "+object;
+  else if(action&&/^(pdfs?|images?|photos?|qr(?: codes?)?|videos?|audio|pptx?|word|jpe?gs?|pngs?)$/.test(pn)&&pn!==object)part=action+" "+part;
+  if(/^(?:word|docx|pptx?|powerpoint|images?|png|jpe?g)$/.test(pn)&&/\bpdf (?:to|into)\b/.test(n))part="pdf to "+pn;
+  const r=answerSingle(part);if(r)results.push(...(Array.isArray(r)?r:[r]));
+ }
+ // When conjunctions are part of a tool name or no segment makes sense, try the whole phrase.
+ if(!results.length){const r=answerSingle(q);if(r)results.push(...(Array.isArray(r)?r:[r]))}
+ const unique=[...new Map(results.map(r=>[r.text,r])).values()];
+ if(unique.length)return {text:unique.map((r,i)=>unique.length>1?(i+1)+". "+r.text:r.text).join("\n\n"),ids:[...new Set(unique.flatMap(r=>r.ids))]};
  return {text:"I can help with all "+tools.length+" Toolbox utilities, installation, privacy and updates. I don't know answers outside Toolbox. Try describing the task, for example “make a photo smaller” or “merge PDFs”.",ids:[]}
 }
 const log=$("assistantMessages"),suggestions=$("assistantSuggestions"),input=$("assistantInput");
 function navigate(id){closeModal();byId.get(id)?.click()}
 function append(text,kind,ids=[]){const node=document.createElement("div");node.className="assistant-message"+(kind==="user"?" user":"");node.textContent=text;for(const id of ids){if(!byId.has(id))continue;const b=document.createElement("button");b.type="button";b.className="assistant-tool-link";b.textContent="Open "+name(id)+" →";b.onclick=()=>navigate(id);node.append(b)}log.append(node);while(log.children.length>40)log.firstElementChild.remove();log.scrollTop=log.scrollHeight}
-function greet(){append("Hey"+(alias?", "+alias:"")+"! ✧\nI'm your offline guide to "+tools.length+" tools. Tell me what you want to get done.","assistant")}
-function ask(q){q=q.trim().slice(0,300);if(!q)return;append(q,"user");const r=answer(q);append(r.text,"assistant",r.ids);input.value=""}
-function setSuggestions(){const current=activeTool(),questions=guide[current]?["How do I use "+name(current)+"?","Do my files get uploaded?","How do I report an issue?"]:["Make a photo smaller","Merge PDFs","Scan a payment QR","How do I install the app?"];suggestions.replaceChildren(...questions.map(q=>{const b=document.createElement("button");b.type="button";b.textContent=q;b.onclick=()=>ask(q);return b}))}
+function greet(){append("Hey"+(alias?", "+alias:"")+"! ✧\nI'm your offline guide to "+tools.length+" tools. Ask me about one or several tasks at once.","assistant")}
+function ask(q){q=q.trim().slice(0,1200);if(!q)return;append(q,"user");const r=answer(q);append(r.text,"assistant",r.ids);input.value=""}
+function setSuggestions(){const current=activeTool(),questions=guide[current]?["How do I use "+name(current)+"?","Do my files get uploaded?","How do I report an issue?"]:["Make a photo smaller","Merge PDFs","Cast my phone to TV","Feedback and report issues","How do I install the app?"];suggestions.replaceChildren(...questions.map(q=>{const b=document.createElement("button");b.type="button";b.textContent=q;b.onclick=()=>ask(q);return b}))}
 function showAssistant(){if(!openModal("assistantLayer","assistantClose"))return;if(!log.children.length)greet();setSuggestions();log.scrollTop=log.scrollHeight}
-for(const id of ["drawerAssistant","homeAssistant","settingsAssistant","topAssistant"])$(id).onclick=showAssistant;
+for(const id of ["drawerAssistant","homeAssistant","settingsAssistant","topAssistant","railAssistant"])$(id).onclick=showAssistant;
+function openStudio(mode){if(modal===$("assistantLayer"))closeModal();if(openModal("studioLayer","studioClose"))document.dispatchEvent(new CustomEvent("toolbox:studio-open",{detail:mode}))}
+$("homeSmartFiles").onclick=()=>openStudio("files");$("homeLearningLab").onclick=$("settingsLearningLab").onclick=$("assistantDemo").onclick=()=>openStudio("demo");$("studioClose").onclick=closeModal;$("studioLayer").addEventListener("click",e=>{if(e.target===$("studioLayer"))closeModal()});document.addEventListener("toolbox:studio-navigate",e=>{if(modal!==$("studioLayer"))return;closeModal();byId.get(e.detail)?.click()});
 $("assistantClose").onclick=closeModal;$("assistantClear").onclick=()=>{log.replaceChildren();lastTool=null;greet()};$("assistantForm").onsubmit=e=>{e.preventDefault();ask(input.value)};
 $("assistantLayer").addEventListener("click",e=>{if(e.target===$("assistantLayer"))closeModal()});$("privacyLayer").addEventListener("click",e=>{if(e.target===$("privacyLayer"))closeModal()});
-document.addEventListener("keydown",e=>{if(!modal)return;if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();modal===$("identityLayer")?dismissIdentity():closeModal()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();e.stopImmediatePropagation()}else if(e.key==="Tab"){const items=[...modal.querySelectorAll("button:not([disabled]),input:not([disabled])")].filter(x=>x.offsetParent!==null);if(!items.length)return;if(e.shiftKey&&document.activeElement===items[0]){e.preventDefault();items.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===items.at(-1)){e.preventDefault();items[0].focus()}}},true);
+document.addEventListener("keydown",e=>{if(!modal)return;if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();modal===$("identityLayer")?dismissIdentity():closeModal()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();e.stopImmediatePropagation()}else if(e.key==="Tab"){const items=[...modal.querySelectorAll("button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled])")].filter(x=>x.offsetParent!==null);if(!items.length)return;if(e.shiftKey&&document.activeElement===items[0]){e.preventDefault();items.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===items.at(-1)){e.preventDefault();items[0].focus()}}},true);
 })();

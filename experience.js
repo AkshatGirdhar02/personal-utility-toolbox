@@ -75,8 +75,14 @@ $("drawerWhatsNew").onclick=()=>{go("settings");$("releaseNotes").open=true;$("r
 const related={pdf:["pdfcompress","pdforganize","pdfword"],pdfcompress:["pdf","pdfnumbers","pdfimages"],image:["imgcompress","imgconvert","collage"],imgcompress:["image","imgconvert","metaclean"],scan:["imagespdf","extracttext","pdfcompress"],qr:["qrscan","barcode"],qrscan:["qr","barcode"],pdfword:["wordpdf","pdfannotate"],wordpdf:["pdfword","pdfcompress"],audiotrim:["audio43","subtitle43"],focustimer:["datecalc","randompick"],randompick:["focustimer","billsplit"]};
 for(const b of nav){const id=b.dataset.section;if(special.has(id))continue;const section=$(id);if(!section)continue;const ids=related[id]||[...b.closest(".nav-group").querySelectorAll("button[data-section]")].map(v=>v.dataset.section).filter(x=>x!==id).slice(0,3);if(!ids.length)continue;const panel=document.createElement("div");panel.className="related-tools";const h=document.createElement("h3");h.textContent="You might also need";const row=document.createElement("div");row.className="row";for(const dest of ids){const target=map.get(dest);if(!target)continue;const button=document.createElement("button");button.type="button";button.textContent=target.lastChild.textContent.trim()+" →";button.onclick=()=>go(dest);row.append(button)}panel.append(h,row);section.append(panel)}
 const motion=matchMedia("(prefers-reduced-motion: reduce)"),checkbox=$("launchMotion"),launch=$("brandLaunch");let enabled=true;try{enabled=localStorage.getItem("toolbox-launch-motion")!=="off"}catch{}checkbox.checked=enabled;
-function status(){checkbox.disabled=motion.matches;$("launchPreview").disabled=motion.matches;$("launchMotionStatus").textContent=motion.matches?"Reduced motion is enabled on your device.":enabled?"Launch animation enabled.":"Launch animation disabled."}
-let previewTimer;checkbox.onchange=()=>{enabled=checkbox.checked;try{localStorage.setItem("toolbox-launch-motion",enabled?"on":"off")}catch{}status()};$("launchPreview").onclick=()=>{if(motion.matches)return;clearTimeout(previewTimer);launch.hidden=true;void launch.offsetWidth;launch.hidden=false;previewTimer=setTimeout(()=>launch.hidden=true,2400)};if(motion.addEventListener)motion.addEventListener("change",status);else motion.addListener(status);status();
+function status(){checkbox.disabled=motion.matches;$("launchPreview").disabled=motion.matches||!enabled;$("launchMotionStatus").textContent=motion.matches?"Reduced motion is enabled on your device.":enabled?"Enabled · preview or reopen Toolbox on Home.":"Disabled · no launch animation on reopen; preview is off."}
+let previewTimer,hiddenAt=0;
+function playLaunch(){if(motion.matches||!enabled)return;clearTimeout(previewTimer);launch.hidden=true;void launch.offsetWidth;launch.hidden=false;previewTimer=setTimeout(()=>launch.hidden=true,2400)}
+checkbox.onchange=()=>{enabled=checkbox.checked;try{localStorage.setItem("toolbox-launch-motion",enabled?"on":"off")}catch{}if(!enabled){clearTimeout(previewTimer);launch.hidden=true}status()};
+$("launchPreview").onclick=playLaunch;
+document.addEventListener("visibilitychange",()=>{if(document.hidden){hiddenAt=Date.now();return}const idle=hiddenAt&&Date.now()-hiddenAt>=30000;hiddenAt=0;if(idle&&!location.hash&&$("tourLayer").hidden&&$("identityLayer").hidden&&$("assistantLayer").hidden&&$("privacyLayer").hidden&&$("studioLayer").hidden&&!$("utilityDrawer").classList.contains("open"))playLaunch()});
+function motionChanged(){if(motion.matches){clearTimeout(previewTimer);launch.hidden=true}status()}
+if(motion.addEventListener)motion.addEventListener("change",motionChanged);else motion.addListener(motionChanged);status();
 })();
 
 /* 2.1 — local, optional onboarding and daily discovery. */
@@ -87,6 +93,7 @@ const welcome=$("tourWelcome"),layer=$("tourLayer"),dialog=$("tourDialog"),spot=
 let seen=false;try{seen=localStorage.getItem(key)==="seen"}catch{}welcome.hidden=seen;
 const steps=[
  ["#menuToggle","Everything in one place","Open this menu anytime to find every utility, settings and help."],
+ ["#topAssistant","Meet your Toolbox Assistant","Tap Ask in the top bar or bottom navigation. Describe one or more tasks, ask for instructions or get direct links to matching tools."],
  ["#homeSearch","Find anything quickly","Search by a task or tool name, such as compress PDF or resize a photo."],
  ["#collectionGrid .collection-tile:first-child","Explore by category","Browse groups of related tools when you are not sure what to search for."],
  ['[data-home-mode="favorites"]',"Keep your favorites close","Tap the star on a tool card to save it. Find saved tools here or in the bottom navigation."],
@@ -96,7 +103,7 @@ const steps=[
 ];
 let step=-1,prior=null,locked=[],positionRaf=0;
 function remember(){seen=true;welcome.hidden=true;try{localStorage.setItem(key,"seen")}catch{}}
-function target(){return document.querySelector(steps[step]?.[0]||"#menuToggle")}
+function target(){const selector=steps[step]?.[0]||"#menuToggle";if(selector==="#topAssistant"&&$("railAssistant").offsetParent)return $("railAssistant");return document.querySelector(selector)}
 function place(){
  if(step<0)return;
  const w=window.innerWidth,h=window.innerHeight,r=target()?.getBoundingClientRect(),pad=7;

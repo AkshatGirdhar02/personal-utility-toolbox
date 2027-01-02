@@ -1,3 +1,13 @@
+## 2.3.0 – 2 January 2027
+
+- Personalized avatars and accents, with optional discovery milestones.
+- Pin and reorder up to six quick shortcuts; customize home cards.
+- Smart file recommendations using type and extension only.
+- Interactive QR, PDF and image sample demonstrations with actual downloadable results.
+- Added native browser TV media playback where supported and system mirroring guide.
+- Added assistant walkthrough and multiple independent question responses. Corrected launch preference and preview.
+- No extra model downloads; media URL casting may require Internet.
+
 ## 2.2.0 – 1 January 2027
 
 - Added opt-in local superhero-style alias with animated reveal, skip and reroll.
