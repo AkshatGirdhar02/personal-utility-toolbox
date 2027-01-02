@@ -1,6 +1,6 @@
 # Personal Utility Toolbox
 
-Version 2.3.0 · 65 utilities. A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
+Version 2.4.0 · 65 utilities. A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
 
 **Status:** early public beta; real-device iOS testing is pending. Do not rely on it for critical document conversion without checking the output.
 
@@ -109,3 +109,7 @@ Optional device-local alias with an animated reveal, a cached rule-based assista
 Customizable workspace, avatars and accents, optional local discovery milestones, metadata-only file suggestions, and a learning lab with generated sample results. No analytics or additional media engines.
 
 TV cast uses the browser-native Remote Playback or AirPlay picker when supported; full-device mirroring uses system controls. No universal TV discovery or screen capture from the PWA.
+
+### Version 2.4.0 (2 January 2027)
+
+Distinct installed-app and web launch animations, skippable and motion-aware; contextual sample demonstrations, surprise discovery and milestone celebrations. No additional model or library downloads.

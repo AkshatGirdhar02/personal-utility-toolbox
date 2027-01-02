@@ -74,15 +74,15 @@ $("menuSearch").addEventListener("input",()=>{$("drawerJump").hidden=!!$("menuSe
 $("drawerWhatsNew").onclick=()=>{go("settings");$("releaseNotes").open=true;$("releaseNotes").scrollIntoView({block:"center",behavior:"smooth"})};
 const related={pdf:["pdfcompress","pdforganize","pdfword"],pdfcompress:["pdf","pdfnumbers","pdfimages"],image:["imgcompress","imgconvert","collage"],imgcompress:["image","imgconvert","metaclean"],scan:["imagespdf","extracttext","pdfcompress"],qr:["qrscan","barcode"],qrscan:["qr","barcode"],pdfword:["wordpdf","pdfannotate"],wordpdf:["pdfword","pdfcompress"],audiotrim:["audio43","subtitle43"],focustimer:["datecalc","randompick"],randompick:["focustimer","billsplit"]};
 for(const b of nav){const id=b.dataset.section;if(special.has(id))continue;const section=$(id);if(!section)continue;const ids=related[id]||[...b.closest(".nav-group").querySelectorAll("button[data-section]")].map(v=>v.dataset.section).filter(x=>x!==id).slice(0,3);if(!ids.length)continue;const panel=document.createElement("div");panel.className="related-tools";const h=document.createElement("h3");h.textContent="You might also need";const row=document.createElement("div");row.className="row";for(const dest of ids){const target=map.get(dest);if(!target)continue;const button=document.createElement("button");button.type="button";button.textContent=target.lastChild.textContent.trim()+" →";button.onclick=()=>go(dest);row.append(button)}panel.append(h,row);section.append(panel)}
-const motion=matchMedia("(prefers-reduced-motion: reduce)"),checkbox=$("launchMotion"),launch=$("brandLaunch");let enabled=true;try{enabled=localStorage.getItem("toolbox-launch-motion")!=="off"}catch{}checkbox.checked=enabled;
-function status(){checkbox.disabled=motion.matches;$("launchPreview").disabled=motion.matches||!enabled;$("launchMotionStatus").textContent=motion.matches?"Reduced motion is enabled on your device.":enabled?"Enabled · preview or reopen Toolbox on Home.":"Disabled · no launch animation on reopen; preview is off."}
-let previewTimer,hiddenAt=0;
-function playLaunch(){if(motion.matches||!enabled)return;clearTimeout(previewTimer);launch.hidden=true;void launch.offsetWidth;launch.hidden=false;previewTimer=setTimeout(()=>launch.hidden=true,2400)}
-checkbox.onchange=()=>{enabled=checkbox.checked;try{localStorage.setItem("toolbox-launch-motion",enabled?"on":"off")}catch{}if(!enabled){clearTimeout(previewTimer);launch.hidden=true}status()};
-$("launchPreview").onclick=playLaunch;
-document.addEventListener("visibilitychange",()=>{if(document.hidden){hiddenAt=Date.now();return}const idle=hiddenAt&&Date.now()-hiddenAt>=30000;hiddenAt=0;if(idle&&!location.hash&&$("tourLayer").hidden&&$("identityLayer").hidden&&$("assistantLayer").hidden&&$("privacyLayer").hidden&&$("studioLayer").hidden&&!$("utilityDrawer").classList.contains("open"))playLaunch()});
-function motionChanged(){if(motion.matches){clearTimeout(previewTimer);launch.hidden=true}status()}
+const motion=matchMedia("(prefers-reduced-motion: reduce)"),checkbox=$("launchMotion"),launch=window.toolboxLaunch;let enabled=launch.enabled(),hiddenAt=0;checkbox.checked=enabled;
+function status(){checkbox.disabled=motion.matches;for(const id of ["launchPreview","launchPreviewWeb"])$(id).disabled=motion.matches||!enabled;$("launchMotionStatus").textContent=motion.matches?"Reduced motion is enabled on your device.":enabled?"Enabled · "+(launch.current()==="app"?"installed app reveal":"quick website welcome")+" on this device.":"Disabled · no launch animation on reopen; previews are off."}
+checkbox.onchange=()=>{enabled=checkbox.checked;try{localStorage.setItem("toolbox-launch-motion",enabled?"on":"off")}catch{}if(!enabled)launch.stop();status()};
+$("launchPreview").onclick=()=>launch.play("app");$("launchPreviewWeb").onclick=()=>launch.play("web");
+document.addEventListener("visibilitychange",()=>{if(document.hidden){hiddenAt=Date.now();return}const idle=hiddenAt&&Date.now()-hiddenAt>=30000;hiddenAt=0;if(idle&&launch.current()==="app"&&!location.hash&&$("tourLayer").hidden&&$("identityLayer").hidden&&$("assistantLayer").hidden&&$("privacyLayer").hidden&&$("studioLayer").hidden&&!$("utilityDrawer").classList.contains("open"))launch.play("app")});
+function motionChanged(){if(motion.matches)launch.stop();status()}
 if(motion.addEventListener)motion.addEventListener("change",motionChanged);else motion.addListener(motionChanged);status();
+document.addEventListener("toolbox:workspace-toast",e=>toast(e.detail));
+
 })();
 
 /* 2.1 — local, optional onboarding and daily discovery. */

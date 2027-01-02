@@ -1,3 +1,10 @@
+## 2.4.0 – 2 January 2027
+
+- Installed-app launch: animated toolbox opens and seven category tiles emerge. Web links use a shorter welcome; both previews and skip control are available.
+- Surprise me discovers new utilities locally; milestones show rewards when unlocked.
+- Contextual sample demos from the assistant and compatible tool pages.
+- No new processing engines or external dependencies.
+
 ## 2.3.0 – 2 January 2027
 
 - Personalized avatars and accents, with optional discovery milestones.
