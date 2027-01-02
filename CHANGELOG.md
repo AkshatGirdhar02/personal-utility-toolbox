@@ -1,3 +1,11 @@
+## 2.8.0 – 2 January 2027
+
+- All 66 utilities now have interactive practice scenarios and contextual learning entry points; seven dedicated executable sample demos retained.
+- Generated sample inputs can be loaded into supported real tools without counting as ordinary completed operations.
+- Shared accent-insensitive search, including resume/résumé/CV/ATS.
+- In-app PDF sample preview, reinstall and local-data explanations, improved emerald learning discovery and distinct practice progress.
+- Updated both project documents and regression evidence.
+
 ## 2.7.0 – 2 January 2027
 
 - Per-tool step-by-step tutorials and résumé coach with local text analysis, explicit edit approval, undo and DOCX export.

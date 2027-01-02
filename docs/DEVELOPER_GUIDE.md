@@ -1,5 +1,5 @@
 # Personal Toolbox — developer and user technical manual
-**Version 2.7.0 · 2 January 2027 · Developed by Akshat Girdhar**
+**Version 2.8.0 · 2 January 2027 · Developed by Akshat Girdhar**
 
 Production: https://akshatgirdhar02.github.io/personal-utility-toolbox/
 
@@ -45,6 +45,7 @@ flowchart TD
 | workspace.js | Pins, home customization, avatar/theme unlocking, separate discovery visits and completion achievements, demo tracking, type-based recommendations. |
 | workflow.js | Activity visit counts, preset allowlist, secure PDF workflows, next-step advice keyed to current utility and completion. |
 | hub.js | Dedicated app sections, command search, Learning Lab catalog, custom workflows, compatible handoff, before/after, explicit recovery, local notification permission/delivery, privacy storage dashboard. |
+| practice.js / practice-fixtures.js | 66 utility-specific interactive practice scenarios, generated sample inputs, local practice progress, PDF preview action, and separation from recognized real operations. |
 | learning.js | Outcome signals and distinct successful tool milestones, guided per-utility tutorials, visited-versus-completed views, local recommendations, batch queue, elapsed-time estimates, accessibility settings. |
 | resume.js | PDF/DOCX/TXT import, advisory checks and local conversational interface, exact edit previews and approvals, undo approved edits, clean editable DOCX output. |
 | everyday.js / more-tools.js / device-tools.js | Small text, JSON, conversion, calculator, checksum, media/editor and device utilities. |
@@ -57,9 +58,9 @@ flowchart TD
 | sitemap.xml / google verification file | Search discovery and ownership verification. |
 
 ### 3.1 Navigation, tool registration and tutorial
-Each tool has a unique section ID and a nav button with data-section. Existing handlers switch hidden sections; experience.js handles hash/deep link and back/forward. The catalog reads navigation/section definitions; when adding a tool register it before the scripts read the nav. Add one guide entry in personality.js with synonyms and accurate instructions, then a verifiable outcome signal in learning.js. Learning Lab renders all registered guide entries; a per-tool tutorial opens a dialog with steps, example, relevant controls, and open-tool action. Seven separate generated demonstrations exercise real sample data. Read-only instructions do not count as completed work.
+Each tool has a unique section ID and a nav button with data-section. Existing handlers switch hidden sections; experience.js handles hash/deep link and back/forward. The catalog reads navigation/section definitions; when adding a tool register it before the scripts read the nav. Add one guide entry in personality.js with synonyms and accurate instructions, then a verifiable outcome signal in learning.js. Learning Lab renders all registered guide entries; a per-tool tutorial opens a dialog with steps, example, relevant controls, and open-tool action. Seven dedicated generated demonstrations exercise real sample data. Version 2.8 adds a practice challenge for every one of the 66 utilities and generated sample handoffs to supported file tools. Read-only instructions do not count as completed work.
 ### 3.2 Completion and privacy
-Previous releases recorded opens as discoveries. 2.7 keeps prior visit history, stores distinct completed IDs in toolbox-workspace-v1 and operation counts/timing in toolbox-results-v1. Opening or failed validation must not increment the completion metric. Signals are allowlisted success outputs; some utilities are only recognized on a successful export or supported result event. Existing unlocked accents/avatars are grandfathered. Local sample demos remain separate. No routine clear/reset button in My Activity; controls are centralized in Privacy & storage. Opting out stops tracking, not silently deletes historical data. Performance estimates measure elapsed interaction time, not CPU profiling. No files, text or passwords in these records.
+Previous releases recorded opens as discoveries. 2.7 keeps prior visit history, stores distinct completed IDs in toolbox-workspace-v1 and operation counts/timing in toolbox-results-v1. Opening or failed validation must not increment the completion metric. Signals are allowlisted success outputs; some utilities are only recognized on a successful export or supported result event. Existing unlocked accents/avatars are grandfathered. Local sample demos and practice challenges remain separate; input loaded from a practice kit is excluded from recognized ordinary outcomes until the user selects a real file. No routine clear/reset button in My Activity; controls are centralized in Privacy & storage. Opting out stops tracking, not silently deletes historical data. Performance estimates measure elapsed interaction time, not CPU profiling. No files, text or passwords in these records.
 ### 3.3 Notifications
 Only installed display modes can request notification permission, after explicit consent; a first-time accepted alias triggers the optional prompt. App & updates manages the setting. Milestone/available release events create local notice history and optionally use ServiceWorkerRegistration.showNotification. Notification click routes to activity, updates or learning. Learning reminder is deliberately limited to a tool left unused in the foreground for about two minutes, not recurring spam. A static PWA cannot initiate push while closed; true push requires Web Push subscription, VAPID and server-side dispatch/scheduler, private keys server-only, opt-out and endpoint cleanup. No backend has been provisioned, and OS delivery is not guaranteed.
 ### 3.4 Workflows and queue
@@ -405,6 +406,14 @@ Keyword routing: random number picker names coin flip choose lottery.
 ## 5. Dependencies and integrity
 See [THIRD_PARTY.md](../THIRD_PARTY.md) for dependency versions, upstream URLs and notices. PDF-lib builds and edits PDF; PDF.js renders and extracts; fflate ZIP/OOXML; Tesseract OCR; MediaPipe segmentation; qpdf real encryption; QR Code Generator + jsQR; JsBarcode + ZXing; gifenc; Whisper WASM English model; FFmpeg and libheif pinned external engines. Browser Canvas/Web Crypto/Web Audio/File API/Media APIs provide native local processing. No cloud AI, tracking or payment integration is present. Initial acquisition may be approximately 95 MB; cache reuse and hash verification reduce update downloads. Third-party notices must remain.
 
+### 5.1 Universal practice and search (2.8.0)
+- All 66 registered utilities have a visible Learn / Practice entry at the top of their utility page, a specific scenario, selectable answers, corrective feedback, an explanation and a link to the actual tool. Seven dedicated executable lab demos remain available.
+- Where supported, users can explicitly load generated sample data into the real utility and run its actual controls. Confirm before replacing current selection. Folder tools require extracting a generated ZIP into a disposable folder; device-dependent tasks (casting, speaker, screen and touch) use safe guided rehearsals, not fake execution. No actual payment, device permission or destructive operation occurs automatically. A challenge completion is not a successful real conversion.
+- Samples are fictional. Inline fixtures are generated locally: PPTX, HEIC, MP4, speech WAV plus canvas images, PDFs, QR, barcodes, text/CSV, ZIP and DOCX generated by the app. Password practice uses a known fictional password and qpdf AES-256. No new runtime CDN or model dependency.
+- Search uses shared NFKD Unicode normalization, removes combining accents, normalizes punctuation and case, and supports résumé / resume / CV / ATS routing. Home, drawer, lab and assistant must use the same normalization.
+- PDF merge/page number sample outputs can be previewed inside Toolbox with PDF.js before explicit download. Android may offer an OS-selected handler such as Notes after download; the browser/OS owns that choice, not this app. No auto-open or Notes recommendation.
+- Reinstalling a PWA may retain origin data in the browser (alias, activity, settings, cache); it is not identity recognition from a server. Privacy & storage explains this, and provides a deliberate local-data reset. Clearing all site data via browser settings may also remove offline resources and require a new setup. Practice progress follows local tracking preference, and can be removed with local-data cleanup.
+
 ## 6. Regression checklist and test approach
 Test a clean web context and installed standalone simulation; 320/390/768 px widths; light/dark and reduced motion; all menu routes, back and deep link; no horizontally clipped controls. Test offline after full cache; invalid inputs/cancellations; PDF page count/order, rendered images, ZIP member integrity, image dimensions/size, known-password and wrong-password cases; text output; preview/handoff; safe deletion/rename with disposable mock handles; free-form assistant multi-intent; tutorial navigation; completion only after result; résumé approval, undo, Word ZIP content; notification permission denied/opt-out. Use synthetic files, not personal resumes. Real hardware tests (iOS/Android installed launches, camera, cast, payment app, system notification) must be done separately. Never claim test of a capability based only on a mocked browser API.
 
@@ -424,11 +433,17 @@ The following are synthetic local browser screenshots, not personal user files; 
 
 | Home | Learning Lab |
 |---|---|
-| ![Home](screenshots/toolbox270-home.png) | ![Learning Lab](screenshots/toolbox270-learning.png) |
+| ![Home](screenshots/toolbox280-home.png) | ![Learning Lab](screenshots/toolbox280-learning.png) |
 
 | Résumé coach | Activity and achievements |
 |---|---|
 | ![Résumé coach](screenshots/toolbox270-resume.png) | ![Activity](screenshots/toolbox270-activity.png) |
 
+| Interactive practice | In-app PDF preview |
+|---|---|
+| ![Practice](screenshots/toolbox280-practice.png) | ![PDF preview](screenshots/toolbox280-preview.png) |
+
 ## 9. Release test results
 2.7.0 local Chromium test runs with pinned assets mirrored for controlled offline tests: original four utilities (directory handles mocked for folder writes), 11 PDF/image/barcode operations, seven synthetic demos, 66 tutorial entries and guided navigation, valid/invalid completion tracking, protection final-step assistant advice, PDF and image custom workflow generation, comparison, handoff, recovery restore/delete, résumé PDF/DOCX import, literal overlap analysis, approval/undo and actual DOCX XML verification, sequential batch and ZIP members, multiple viewport sizes and no uncaught errors. OS-level system push was not verified and closed-app backend does not exist. Real phone tests still required.
+
+**2.8.0:** Chromium regression validated all 66 guide and practice entries and utility routes, incorrect/correct practice responses and local progress, accent/case/CV/ATS search on drawer and Home, actual two-page sample PDF preview, generated password-protected fixture, real PDF compressor sample handoff without incrementing real-use counts, original four utilities, 11 additional PDF/image/barcode results, and offline operation without uncaught errors. This is not an exhaustive engine or physical-phone regression; device-specific open-with chooser, uninstall behavior and casting require real devices.

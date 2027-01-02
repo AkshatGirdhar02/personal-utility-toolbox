@@ -102,7 +102,7 @@ tvcast:["cast phone tv television airplay chromecast smart view screen mirror mi
 randompick:["random number picker names coin flip choose lottery","Choose numbers, names or coin flip, set options, then generate a random result. It is for everyday selections, not security-critical randomness."]
 };
 const tools=[...byId.keys()].filter(x=>!special.has(x));
-const normalize=s=>s.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+const normalize=s=>window.toolboxNormalize(s);
 const stop=new Set("a an the i my me how do can to for with use need want please tool it is in of and from what should".split(" "));
 const synonyms={"photos":"photo","pictures":"image","picture":"image","files":"file","pages":"page","slides":"slide","images":"image","convert":"convert","converted":"convert","compression":"compress","compressor":"compress","smaller":"compress","scanning":"scan","scanned":"scan","merging":"merge","merger":"merge","splitter":"split","resizing":"resize","backgrounds":"background","passwords":"password"};
 const tokenize=s=>normalize(s).split(" ").filter(x=>x&&!stop.has(x)).map(x=>synonyms[x]||x);
