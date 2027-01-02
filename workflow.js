@@ -1,7 +1,7 @@
 /* 2.5 — local workflows, presets, and activity. No file/password persistence. */
 (()=>{
 "use strict";
-const $=id=>document.getElementById(id),nav=[...document.querySelectorAll('nav button[data-section]')],special=new Set(["home","settings","installguide","report","feedback","workflows","learning","activity","presets","updates","privacycenter","about"]),tools=new Map(nav.filter(b=>!special.has(b.dataset.section)).map(b=>[b.dataset.section,b])),name=id=>tools.get(id)?.lastChild.textContent.trim()||id,go=id=>nav.find(b=>b.dataset.section===id)?.click();
+const $=id=>document.getElementById(id),nav=[...document.querySelectorAll('nav button[data-section]')],special=new Set(["home","settings","installguide","report","feedback","workflows","learning","activity","presets","updates","privacycenter","about","store","myutilities","accessibility"]),tools=new Map(nav.filter(b=>!special.has(b.dataset.section)).map(b=>[b.dataset.section,b])),name=id=>tools.get(id)?.lastChild.textContent.trim()||id,go=id=>nav.find(b=>b.dataset.section===id)?.click();
 function load(key, fallback){try{return JSON.parse(localStorage.getItem(key)||"null")||fallback}catch{return fallback}}
 function save(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}}
 function btn(text,fn){const b=document.createElement("button");b.type="button";b.textContent=text;b.onclick=fn;return b}

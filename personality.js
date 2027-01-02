@@ -1,7 +1,7 @@
 /* Toolbox 2.2 — local identity and curated offline assistant. */
 (()=>{
 "use strict";
-const $=id=>document.getElementById(id),nav=[...document.querySelectorAll('nav button[data-section]')],byId=new Map(nav.map(x=>[x.dataset.section,x])),special=new Set(["home","settings","installguide","report","feedback","workflows","learning","activity","presets","updates","privacycenter","about"]);
+const $=id=>document.getElementById(id),nav=[...document.querySelectorAll('nav button[data-section]')],byId=new Map(nav.map(x=>[x.dataset.section,x])),special=new Set(["home","settings","installguide","report","feedback","workflows","learning","activity","presets","updates","privacycenter","about","store","myutilities","accessibility"]);
 const name=id=>byId.get(id)?.lastChild.textContent.trim()||id;
 const activeTool=()=>location.hash.slice(1)||"home",reduced=matchMedia("(prefers-reduced-motion: reduce)");
 const storage="toolbox-local-alias-v1",seenKey="toolbox-alias-offered-v1";
@@ -154,6 +154,14 @@ const direct=[
 function toolResult(id){lastTool=id;return {text:name(id)+"\n"+(guide[id]?.[1]||"Open the tool and follow its controls."),ids:[id]}}
 function answerSingle(q){const n=normalize(q);if(!n)return null;
  const exact=tools.find(id=>normalize(name(id))===n);if(exact)return toolResult(exact);
+ const routes=[
+ [/\b(?:learning (?:lab|assistant|center|centre)|learn(?:ing)? (?:tools|utilities)|practice lab|sample lab)\b/, "Learning Lab is where you can practise every utility. Tap Open Learning Lab below, search for a tool, then choose its guide or practice challenge. You can add the utility to your collection when ready.", "learning"],
+ [/\b(?:utility store|tool store|app store|store|browse utilities|add (?:a |an )?(?:tool|utility)|remove (?:a |an )?(?:tool|utility))\b/, "In Utility store, browse or search all 66 tools, open a listing for details and examples, and tap Add. Remove only removes the shortcut, not files or the offline engine.", "store"],
+ [/\b(?:my utilities|my tools|my collection|hamburger|pin to menu)\b/, "My utilities contains your selected tools. Open a listing and switch on Show in menu to keep it in the hamburger. You can still search every tool.", "myutilities"],
+ [/\b(?:accessibility|font size|text size|high contrast|reduce motion)\b/, "Open Accessibility to choose text size, contrast and reduced motion. Changes apply on this device.", "accessibility"],
+ [/\b(?:smart action|smart files?|file recommendation|which tool)\b/, "Choose a file in the Smart action center on Home. Toolbox recommends compatible tools and can load selected files into supported tools with your approval.", "home"],
+ [/\b(?:workflow builder|smart workflows?|connect tools)\b/, "Open Smart workflows to arrange compatible PDF or image operations in sequence, then run and review the result.", "workflows"]];
+ const routed=routes.filter(([r])=>r.test(n));if(routed.length)return routed.map(([,text,id])=>({text,ids:[id]}));
  const results=[];
  const f=[...FAQs,...extras];
  // Specific help requests outrank weak keyword matches.
@@ -206,7 +214,7 @@ const sampleFor={qr:"qr",qrscan:"qr",pdf:"pdf",image:"image",imgcompress:"imgcom
 function append(text,kind,ids=[]){const node=document.createElement("div");node.className="assistant-message"+(kind==="user"?" user":"");node.textContent=text;for(const id of ids){if(!byId.has(id))continue;const b=document.createElement("button");b.type="button";b.className="assistant-tool-link";b.textContent="Open "+name(id)+" →";b.onclick=()=>navigate(id);node.append(b);if(guide[id]){const lesson=document.createElement("button");lesson.type="button";lesson.className="assistant-tool-link";lesson.textContent="Learn "+name(id)+" →";lesson.onclick=()=>{closeModal();window.toolboxTutorial?.(id)};node.append(lesson)}}if(kind==="assistant")for(const lesson of new Set(ids.map(id=>sampleFor[id]).filter(Boolean))){const b=document.createElement("button");b.type="button";b.className="assistant-tool-link assistant-sample-link";b.textContent="✧ Try "+({qr:"QR",pdf:"PDF merge",image:"image resize",imgcompress:"compression",jsonformat:"JSON",texttools:"text",pdfnumbers:"page numbering"}[lesson])+" sample →";b.onclick=()=>openStudio("demo",lesson);node.append(b)}log.append(node);while(log.children.length>40)log.firstElementChild.remove();log.scrollTop=log.scrollHeight}
 function greet(){append("Hey"+(alias?", "+alias:"")+"! ✧\nI'm your offline guide to "+tools.length+" tools. Ask me about one or several tasks at once.","assistant")}
 function ask(q){q=q.trim().slice(0,1200);if(!q)return;append(q,"user");const nextRe=/\b(next (step|operation)|what (should|can) i do next|what next|after this)\b/i;let r;if(nextRe.test(q)&&window.toolboxNext){r=window.toolboxNext(activeTool());const other=q.split(/\b(?:and|or|also)\b|[?;]/i).filter(part=>part.trim()&&!nextRe.test(part));if(other.length){const more=answer(other.join(" and "));r={text:r.text+"\n\n"+more.text,ids:[...new Set([...r.ids,...more.ids])]}}}else r=answer(q);append(r.text,"assistant",r.ids);input.value=""}
-function setSuggestions(){const current=activeTool(),questions=guide[current]?["What should I do next?","How do I use "+name(current)+"?","Do my files get uploaded?","How do I report an issue?"]:["Make a photo smaller","Merge PDFs","Cast my phone to TV","Feedback and report issues","How do I install the app?"];suggestions.replaceChildren(...questions.map(q=>{const b=document.createElement("button");b.type="button";b.textContent=q;b.onclick=()=>ask(q);return b}))}
+function setSuggestions(){const current=activeTool(),questions=guide[current]?["What should I do next?","How do I use "+name(current)+"?","Do my files get uploaded?","How do I report an issue?"]:["Open Learning Lab","Open Utility store","Make a photo smaller","Merge PDFs","Feedback and report issues"];suggestions.replaceChildren(...questions.map(q=>{const b=document.createElement("button");b.type="button";b.textContent=q;b.onclick=()=>ask(q);return b}))}
 function showAssistant(){if(!openModal("assistantLayer","assistantClose"))return;if(!log.children.length)greet();setSuggestions();log.scrollTop=log.scrollHeight}
 for(const id of ["drawerAssistant","homeAssistant","settingsAssistant","topAssistant","railAssistant"])$(id).onclick=showAssistant;
 function openStudio(mode,lesson){if(modal===$("assistantLayer"))closeModal();if(openModal("studioLayer","studioClose"))document.dispatchEvent(new CustomEvent("toolbox:studio-open",{detail:{mode,lesson}}))}

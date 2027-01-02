@@ -13,7 +13,7 @@ function bill(){const a=val("billAmount"),t=val("billTip"),p=val("billPeople");i
 msg("billResult",extra?money(each/100)+" – "+money((each+1)/100)+" per person":money(each/100)+" per person");msg("billDetail","Total "+money(total/100)+" · Tip "+money((total-base)/100)+(extra?" · "+extra+" people pay "+money((each+1)/100)+", "+(p-extra)+" pay "+money(each/100):""))}
 bind(["billAmount","billTip","billPeople"],bill);
 async function copy(id,status){try{if(!$(id).value)throw Error("Nothing to copy.");await navigator.clipboard.writeText($(id).value);msg(status,"Copied.")}catch(e){msg(status,"Copy unavailable. Select and copy the text manually.")}}
-function save(text,name,type){const url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+function save(text,name,type){if(window.toolboxOfferPreview?.(new Blob([text],{type}),name))return;const url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 function readCSV(input){let s=input.replace(/^\uFEFF/,""),rows=[],row=[],v="",quoted=false,closed=false;function cell(){row.push(v);v="";closed=false}function line(){cell();rows.push(row);row=[];if(rows.length>20000)throw Error("Limit: 20,000 rows.")}
 for(let i=0;i<s.length;i++){const c=s[i];if(quoted){if(c==='"'){if(s[i+1]==='"'){v+='"';i++}else{quoted=false;closed=true}}else v+=c;continue}
 if(c===','){cell();continue}if(c==='\n'||c==='\r'){if(c==='\r'&&s[i+1]==='\n')i++;line();continue}

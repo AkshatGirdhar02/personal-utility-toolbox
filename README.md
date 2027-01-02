@@ -1,6 +1,6 @@
 # Personal Utility Toolbox
 
-Version 2.8.0 · 66 utilities. A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
+Version 3.0.0 · 66 utilities. A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
 
 **Status:** early public beta; real-device iOS testing is pending. Do not rely on it for critical document conversion without checking the output.
 
@@ -127,3 +127,7 @@ Dedicated workspace sections, seven interactive exercises and 65 guides, custom 
 
 ### Version 2.8.0
 All 66 tools now offer contextual practice challenges, with generated example inputs for supported tools and seven existing executable demonstrations. Shared accent-insensitive search, in-app PDF sample preview, clearer PWA storage explanations, and updated [developer guide](docs/DEVELOPER_GUIDE.md) and [project context](docs/PROJECT_CONTEXT.md).
+
+
+### Version 3.0.0 — Utility Store
+Browse every utility via Store, add what you need to My utilities, and optionally pin it in the hamburger. Adding/removing changes your personal list, not the installed engines. Details show real UI previews, learning actions and device-local reviews. All tools remain available through search and Learning Lab. Smart action center can transfer matching files with confirmation; previews are optional. See the [technical guide](docs/DEVELOPER_GUIDE.md) and [handover](docs/PROJECT_CONTEXT.md).

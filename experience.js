@@ -1,6 +1,6 @@
 (()=>{
 "use strict";
-const $=id=>document.getElementById(id),nav=[...document.querySelectorAll('nav button[data-section]')],byId=new Map(nav.map(b=>[b.dataset.section,b])),name=id=>byId.get(id)?.lastChild.textContent.trim(),valid=id=>byId.has(id),special=new Set(["home","settings","report","installguide","feedback","workflows","learning","activity","presets","updates","privacycenter","about"]);
+const $=id=>document.getElementById(id),nav=[...document.querySelectorAll('nav button[data-section]')],byId=new Map(nav.map(b=>[b.dataset.section,b])),name=id=>byId.get(id)?.lastChild.textContent.trim(),valid=id=>byId.has(id),special=new Set(["home","settings","report","installguide","feedback","workflows","learning","activity","presets","updates","privacycenter","about","store","myutilities","accessibility"]);
 let active="home",currentRail="home",routing=false,toastTimer;
 function toast(msg){$("appToast").textContent=msg;$("appToast").hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("appToast").hidden=true,3500)}
 document.addEventListener("toolbox:workspace-toast",e=>toast(e.detail));
@@ -9,10 +9,10 @@ function navigate(id){if(valid(id))byId.get(id).click()}
 function routeFromHash(){const id=location.hash.slice(1);routing=true;navigate(valid(id)?id:"home");routing=false}
 function recent(){let ids=[];try{ids=JSON.parse(localStorage.getItem("toolbox-recent")||"[]")}catch{}ids=Array.isArray(ids)?ids.filter(x=>valid(x)&&!special.has(x)).slice(0,4):[];const id=ids[0];$("resumePanel").hidden=!id;$("recentShortcuts").replaceChildren();if(id){$("resumeName").textContent=name(id);$("resumeTool").onclick=()=>navigate(id);for(const item of ids.slice(1)){const b=document.createElement("button");b.type="button";b.textContent=name(item);b.onclick=()=>navigate(item);$("recentShortcuts").append(b)}}}
 
-nav.forEach(b=>b.addEventListener("click",()=>{active=b.dataset.section;const hash=active==="home"?"":"#"+active;if(!routing&&location.hash!==hash)history.pushState(null,"",location.pathname+location.search+hash);rail(active==="settings"?"settings":active==="home"?"home":"");if(active==="home")recent()}));
+nav.forEach(b=>b.addEventListener("click",()=>{active=b.dataset.section;const hash=active==="home"?"":"#"+active;if(!routing&&location.hash!==hash)history.pushState(null,"",location.pathname+location.search+hash);rail(active==="settings"?"settings":active==="home"?"home":active==="store"?"search":active==="myutilities"?"favorites":"");if(active==="home")recent()}));
 window.addEventListener("popstate",routeFromHash);window.addEventListener("hashchange",()=>{if((location.hash.slice(1)||"home")!==active)routeFromHash()});
 function explore(mode){navigate("home");document.querySelector('[data-home-mode="'+mode+'"]').click();$("homeSearch").scrollIntoView({block:"center",behavior:"smooth"});rail(mode==="favorites"?"favorites":"search");if(mode!=="favorites")$("homeSearch").focus({preventScroll:true})}
-document.querySelectorAll('[data-rail]').forEach(b=>b.onclick=()=>{const id=b.dataset.rail;if(id==="search"||id==="favorites")explore(id==="search"?"all":"favorites");else navigate(id)});
+document.querySelectorAll('[data-rail]').forEach(b=>b.onclick=()=>{const id=b.dataset.rail;if(id==="search")navigate("store");else if(id==="favorites")navigate("myutilities");else navigate(id)});
 function quickFind(){ $("menuToggle").click();requestAnimationFrame(()=>$("menuSearch").focus()) }
 $("quickFindTool").onclick=quickFind;document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"&&!e.altKey){e.preventDefault();quickFind()}});$("clearToolHistory").addEventListener("click",recent);
 $("settingsUpdates").onclick=()=>{navigate("updates")};
@@ -55,7 +55,7 @@ routeFromHash();recent();
 /* 2.0 — section discovery and release information; no analytics or remote requests. */
 (()=>{
 "use strict";
-const $=id=>document.getElementById(id),groups=[...document.querySelectorAll("nav .nav-group")],nav=[...document.querySelectorAll("nav button[data-section]")],map=new Map(nav.map(b=>[b.dataset.section,b])),special=new Set(["home","settings","report","installguide","feedback","workflows","learning","activity","presets","updates","privacycenter","about"]);
+const $=id=>document.getElementById(id),groups=[...document.querySelectorAll("nav .nav-group")],nav=[...document.querySelectorAll("nav button[data-section]")],map=new Map(nav.map(b=>[b.dataset.section,b])),special=new Set(["home","settings","report","installguide","feedback","workflows","learning","activity","presets","updates","privacycenter","about","store","myutilities","accessibility"]);
 const categoryInfo={
  "PDF & documents":["▱","blue","PDFs", "Edit and convert"],
  "Presentations":["▤","amber","Slides","PowerPoint tools"],
@@ -73,8 +73,8 @@ const tile=document.createElement("button");tile.type="button";tile.className="c
 const jump=document.createElement("button");jump.type="button";jump.textContent=info[2];jump.setAttribute("aria-label","Jump to "+label);jump.onclick=()=>group.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});$("drawerJump").append(jump)}
 $("menuSearch").addEventListener("input",()=>{$("drawerJump").hidden=!!$("menuSearch").value.trim()});
 $("drawerWhatsNew").onclick=()=>{go("updates");$("releaseNotes").open=true;$("releaseNotes").scrollIntoView({block:"center",behavior:"smooth"})};
-const related={pdf:["pdfcompress","pdforganize","pdfword"],pdfcompress:["pdf","pdfnumbers","pdfimages"],image:["imgcompress","imgconvert","collage"],imgcompress:["image","imgconvert","metaclean"],scan:["imagespdf","extracttext","pdfcompress"],qr:["qrscan","barcode"],qrscan:["qr","barcode"],pdfword:["wordpdf","pdfannotate"],wordpdf:["pdfword","pdfcompress"],audiotrim:["audio43","subtitle43"],focustimer:["datecalc","randompick"],randompick:["focustimer","billsplit"]};
-for(const b of nav){const id=b.dataset.section;if(special.has(id))continue;const section=$(id);if(!section)continue;const ids=related[id]||[...b.closest(".nav-group").querySelectorAll("button[data-section]")].map(v=>v.dataset.section).filter(x=>x!==id).slice(0,3);if(!ids.length)continue;const panel=document.createElement("div");panel.className="related-tools";const h=document.createElement("h3");h.textContent="You might also need";const row=document.createElement("div");row.className="row";for(const dest of ids){const target=map.get(dest);if(!target)continue;const button=document.createElement("button");button.type="button";button.textContent=target.lastChild.textContent.trim()+" →";button.onclick=()=>go(dest);row.append(button)}panel.append(h,row);section.append(panel)}
+const related={screentest:["touchtest"],touchtest:["screentest"],speakertone:[],tvcast:[],pdfprotect:[],pdfunlock:["pdfcompress","pdfannotate"],pdfsign:["pdfprotect"],pdfannotate:["pdfsign","pdfprotect"],pdforganize:["pdfnumbers","pdfcompress"],pdfnumbers:["pdfprotect","pdfcompress"],extracttext:["pdfword"],pdfwatermark:["pdfprotect"],pdfimages:["imgconvert","image"],imagespdf:["pdfcompress","pdfprotect"],pptpdf:["pdfcompress","pdfprotect"],pptword:["wordpdf"],pptimages:["image","imgcompress"],ppttext:["texttools"],pptmedia:["imgconvert","audio43"],pptorganize:["pptpdf"],imagesppt:["pptorganize","pptpdf"],pdfppt:["pptorganize"],imgconvert:["imgcompress","image"],passport:["imgcompress","background"],background:["passport","imgcompress"],watermark:["imgconvert"],photoredact:["metaclean"],metaclean:["imgcompress"],stitch:["imgcompress","imagespdf"],colors:[],heic:["imgcompress","image"],gif:["video43"],collage:["imgcompress"],barcode:["qr","qrscan"],video43:["audio43","subtitle43"],audio43:["audiotrim","speech43"],speech43:["texttools","subtitle43"],subtitle43:["video43"],crypto43:[],zip43:["checksum"],password43:["pdfprotect","crypto43"],disk:["rename","checksum"],rename:["zip43"],texttools:["textdiff"],unitconvert:[],datecalc:["timestamp"],jsonformat:["csvjson"],percentcalc:["billsplit"],billsplit:["percentcalc"],csvjson:["jsonformat"],checksum:[],timestamp:["datecalc"],textdiff:["texttools"],resume:["pdfword","wordpdf"],pdf:["pdfcompress","pdforganize","pdfword"],pdfcompress:["pdf","pdfnumbers","pdfimages"],image:["imgcompress","imgconvert","collage"],imgcompress:["image","imgconvert","metaclean"],scan:["imagespdf","extracttext","pdfcompress"],qr:["qrscan","barcode"],qrscan:["qr","barcode"],pdfword:["wordpdf","pdfannotate"],wordpdf:["pdfword","pdfcompress"],audiotrim:["audio43","subtitle43"],focustimer:["datecalc","randompick"],randompick:["focustimer","billsplit"]};
+for(const b of nav){const id=b.dataset.section;if(special.has(id))continue;const section=$(id);if(!section)continue;const ids=related[id]||[];if(!ids.length)continue;const panel=document.createElement("div");panel.className="related-tools";const h=document.createElement("h3");h.textContent="You might also need";const row=document.createElement("div");row.className="row";for(const dest of ids){const target=map.get(dest);if(!target)continue;const button=document.createElement("button");button.type="button";button.textContent=target.lastChild.textContent.trim()+" →";button.onclick=()=>go(dest);row.append(button)}panel.append(h,row);section.append(panel)}
 const motion=matchMedia("(prefers-reduced-motion: reduce)"),checkbox=$("launchMotion"),launch=window.toolboxLaunch;let enabled=launch.enabled(),hiddenAt=0;checkbox.checked=enabled;
 function status(){checkbox.disabled=motion.matches;for(const id of ["launchPreview","launchPreviewWeb"])$(id).disabled=motion.matches||!enabled;$("launchMotionStatus").textContent=motion.matches?"Reduced motion is enabled on your device.":enabled?"Enabled · "+(launch.current()==="app"?"installed app reveal":"quick website welcome")+" on this device.":"Disabled · no launch animation on reopen; previews are off."}
 checkbox.onchange=()=>{enabled=checkbox.checked;try{localStorage.setItem("toolbox-launch-motion",enabled?"on":"off")}catch{}if(!enabled)launch.stop();status()};
@@ -93,13 +93,13 @@ const $=id=>document.getElementById(id),nav=[...document.querySelectorAll("nav b
 const welcome=$("tourWelcome"),layer=$("tourLayer"),dialog=$("tourDialog"),spot=$("tourSpotlight"),key="toolbox-tour-v1";
 let seen=false;try{seen=localStorage.getItem(key)==="seen"}catch{}welcome.hidden=seen;
 const steps=[
- ["#menuToggle","Everything in one place","Open this menu anytime to find every utility, settings and help."],
+ ["#menuToggle","Everything in one place","Open the menu for your selected utilities, the Utility store, settings and help."],
  ["#topAssistant","Meet your Toolbox Assistant","Tap Ask in the top bar or bottom navigation. Describe one or more tasks, ask for instructions or get direct links to matching tools."],
  ["#homeSearch","Find anything quickly","Search by a task or tool name, such as compress PDF or resize a photo."],
- ["#collectionGrid .collection-tile:first-child","Explore by category","Browse groups of related tools when you are not sure what to search for."],
- ['[data-home-mode="favorites"]',"Keep your favorites close","Tap the star on a tool card to save it. Find saved tools here or in the bottom navigation."],
+ ["#storeHomeLaunch","Make Toolbox yours","Browse the Utility store, read details and add utilities to My utilities. You can use any tool without adding it."],
+ ['[data-home-mode="favorites"]',"Keep your favorites close","Add tools from the Utility store to My utilities; stars remain separate favorites."],
  ["#dailyDiscovery","Discover something useful","A different tool is suggested every day. Tap Another to explore more, even offline."],
- ["#homeLearningLab","Learning Lab","Practice interactive examples without your own files; browse guides for all 66 utilities."],
+ ["#homeLearningLab","Learning Lab","Practice interactive examples without your own files; browse guides for all 66 utilities."],["#homeLearningLab","Your first task","Create a real sample QR code here, then add its utility to your collection."],
  ["#homeWorkflow","Smart workflows","Run connected operations, or build and save a custom workflow."],
  ["#menuToggle","Stay up to date","Open App & updates in the menu to check versions and optional alerts."],
  ["#menuToggle","Help shape Toolbox","Open the menu to share feedback or report an issue."]
@@ -122,7 +122,7 @@ function schedule(){cancelAnimationFrame(positionRaf);positionRaf=requestAnimati
 function show(i){
  step=i;$("tourStepCount").textContent="Step "+(i+1)+" of "+steps.length;$("tourTitle").textContent=steps[i][1];$("tourDescription").textContent=steps[i][2];
  $("tourProgress").replaceChildren(...steps.map((_,j)=>{const s=document.createElement("i");if(j<=i)s.className="done";return s}));
- $("tourBack").disabled=i===0;$("tourNext").textContent=i===steps.length-1?"Finish ✓":"Next →";
+ $("tourBack").disabled=i===0;$("tourNext").textContent=i===steps.length-1?"Finish ✓":"Next →";window.toolboxTourTask?.(steps[i][1]==="Your first task",dialog);
  target()?.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"});place();schedule();$("tourNext").focus({preventScroll:true});
 }
 function start(){
@@ -130,7 +130,7 @@ function start(){
  welcome.hidden=true;layer.hidden=false;locked=[...document.querySelectorAll("#mainContent,.mobile-rail")].map(node=>[node,node.inert]);locked.forEach(([node])=>node.inert=true);show(0);
 }
 function finish(){
- if(step<0)return;step=-1;layer.hidden=true;cancelAnimationFrame(positionRaf);locked.forEach(([node,inert])=>node.inert=inert);locked=[];remember();
+ if(step<0)return;step=-1;window.toolboxTourTask?.(false,dialog);layer.hidden=true;cancelAnimationFrame(positionRaf);locked.forEach(([node,inert])=>node.inert=inert);locked=[];remember();
  if(prior?.offsetParent&&!prior.closest("[inert]"))prior.focus({preventScroll:true});else $("menuToggle").focus({preventScroll:true});prior=null;
 }
 for(const id of ["tourStart","tourStartSettings","drawerTour"])$(id).onclick=start;

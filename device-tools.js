@@ -23,7 +23,7 @@ $("diffClear").onclick=()=>{$("diffA").value=$("diffB").value="";$("diffResult")
 (()=>{
 "use strict";
 const $=id=>document.getElementById(id),msg=(id,value)=>$(id).textContent=value;
-function save(blob,name){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+function save(blob,name){if(window.toolboxOfferPreview?.(blob,name))return;const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)}
 const collageIds=["collageFiles","collageCols","collageRatio","collageFit","collageGap","collageColor","collageWidth"];
 let collageReady=false,collageBusy=false;
 function clearCollage(){collageReady=false;$("collageSave").disabled=true;$("collageCanvas").hidden=true;msg("collageStatus","")}

@@ -1,3 +1,11 @@
+## 3.0.0 – 2 January 2027 — Build your own Toolbox
+
+- Utility Store: all 66 utilities, category/search filters, detail pages, two real interface previews per utility (132 total), private stars/reviews, Add/Remove, My utilities, optional hamburger shortcuts.
+- Professional SVG icons, compact navigation, curated related actions, direct Learning Lab assistant routing and clearer practice wording.
+- Smart action file handoff with confirmation; first-tour QR generation; numbered compatible workflow operations; local frequently-completed tools and first-success celebrations.
+- Accessibility center, font scaling and optional pre-download PDF/image/text/media/ZIP previews (unsupported and encrypted formats retain download).
+- Automated quality job gates versioned package publication; Pages branch deployment separately requires repository settings.
+
 ## 2.8.0 – 2 January 2027
 
 - All 66 utilities now have interactive practice scenarios and contextual learning entry points; seven dedicated executable sample demos retained.

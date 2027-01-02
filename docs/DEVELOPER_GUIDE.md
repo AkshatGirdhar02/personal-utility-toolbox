@@ -1,5 +1,5 @@
 # Personal Toolbox — developer and user technical manual
-**Version 2.8.0 · 2 January 2027 · Developed by Akshat Girdhar**
+**Version 3.0.0 · 2 January 2027 · Developed by Akshat Girdhar**
 
 Production: https://akshatgirdhar02.github.io/personal-utility-toolbox/
 
@@ -447,3 +447,24 @@ The following are synthetic local browser screenshots, not personal user files; 
 2.7.0 local Chromium test runs with pinned assets mirrored for controlled offline tests: original four utilities (directory handles mocked for folder writes), 11 PDF/image/barcode operations, seven synthetic demos, 66 tutorial entries and guided navigation, valid/invalid completion tracking, protection final-step assistant advice, PDF and image custom workflow generation, comparison, handoff, recovery restore/delete, résumé PDF/DOCX import, literal overlap analysis, approval/undo and actual DOCX XML verification, sequential batch and ZIP members, multiple viewport sizes and no uncaught errors. OS-level system push was not verified and closed-app backend does not exist. Real phone tests still required.
 
 **2.8.0:** Chromium regression validated all 66 guide and practice entries and utility routes, incorrect/correct practice responses and local progress, accent/case/CV/ATS search on drawer and Home, actual two-page sample PDF preview, generated password-protected fixture, real PDF compressor sample handoff without incrementing real-use counts, original four utilities, 11 additional PDF/image/barcode results, and offline operation without uncaught errors. This is not an exhaustive engine or physical-phone regression; device-specific open-with chooser, uninstall behavior and casting require real devices.
+
+
+## 3.0.0 — Store, task discovery and release checks
+
+### Store and navigation
+`store.js` derives 66 records from the existing navigation and guides rather than duplicating tool implementations. It renders the store, categories/search, detail dialogs, two screenshots per tool (a WebP sprite, captured in the app at mobile dimensions), add/remove controls, local ratings and review text, and optional menu pins. `store.css` defines emerald surfaces and a consistent SVG icon system. The drawer retains core destinations and selected shortcuts; search reaches all tools, including unadded ones. Existing favorites/shortcuts are migrated into the initial collection without deleting user settings; default starter choices apply only if no collection exists. Removing a listing never removes utilities, offline engines, favorites, or files. No public ratings service exists; stars and reviews are private, not aggregate or verified public reviews.
+
+![Utility Store](screenshots/toolbox300-store.png)
+
+![Utility detail](screenshots/toolbox300-detail.png)
+
+![My utilities](screenshots/toolbox300-my.png)
+
+### Storage, handoff and preview
+`toolbox-store-v1` stores added and menu arrays; `toolbox-review-v1` stores private rating/review records; `toolbox-font-v1`, `toolbox-preview-v1` and existing access preferences control text size, preview and motion. Full local reset clears local settings; deleting a PWA alone may not remove the browser origin's site data. Smart action center filters file types, routes to a matching tool and, when a compatible input exists, asks before assigning a FileList via DataTransfer; unsupported cases use manual selection. No upload. The result preview intercepts shared Blob save paths and renders PDF pages, raster images, text, playable media or ZIP member listings. It does not execute HTML, decrypt protected PDFs or promise previews of every format; save remains available. Preview resources are released on close. Tool-specific previews and download-only outputs are preserved. The first-run tour generates a real QR sample without counting it as regular use.
+
+### Learning, workflow, activity and accessibility
+Store detail and learning guides/challenges include Add to My utilities. The assistant routes learning-specific questions directly to Learning Lab; `experience.js` uses curated task relationships rather than arbitrary category fallback. Screen and touchscreen testers point to one another. Workflows show ordered connected operations, allowing supported image or PDF transformations, with protection terminal. This is not an arbitrary DAG or cloud automation service. Home quick picks use local completed-result counts only when tracking enabled. First real recognized task triggers an animated toast; practice progress is separate. Accessibility includes text size, contrast and reduced motion; no animation when reduced motion is enabled. No new analytics, account or external review backend.
+
+### Quality checks
+`scripts/release-check.cjs` is the critical Playwright browser smoke test, including all 66 routes/guides, narrow drawer layout, store add/rating/pins, CV search, real file transfer, exact Learning Lab intents, correct screen recommendation, QR onboarding, text/PDF preview and offline reload. Run `npm install --no-save --ignore-scripts playwright@1.57.0`, `npx playwright install chromium`, then `node scripts/release-check.cjs` from repo root. GitHub Actions runs these plus source/version checks before publishing the ZIP. For protection of branch-based Pages, configure required status checks/branch protection or switch Pages to a gated Actions deployment; the connector cannot change these settings. Device-specific camera, casting, payment and OS dialogs still require physical-device acceptance testing.
