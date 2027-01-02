@@ -1,3 +1,8 @@
+## 3.1.4 — 2 January 2027
+- Public website opens directly to its descriptive homepage, without automatic intro or identity blocking; installed-app welcome remains unchanged.
+- Added first-visit, installed-mode and no-JavaScript homepage regression checks.
+- Search Console resource warnings investigated: four reported URLs and all current linked scripts/styles returned HTTP 200; crawler snapshot may be stale.
+
 ## 3.1.3 — 2 January 2027
 - Network-first online website navigation; complete offline shell remains a safe fallback.
 - All mutable scripts and styles are versioned; website no longer displays manual update prompts.

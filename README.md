@@ -1,6 +1,6 @@
 # Personal Utility Toolbox
 
-Version 3.1.3 · 66 utilities. A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
+Version 3.1.4 · 66 utilities. A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
 
 **Status:** early public beta; real-device iOS testing is pending. Do not rely on it for critical document conversion without checking the output.
 
@@ -144,3 +144,7 @@ The Assistant also supports private English voice questions via the existing on-
 - Stable manifest id, scope and start URL retained. Standalone launch or accepted install persists a same-origin browser marker; installation prompts are suppressed, with explicit restore after uninstall. This is not cross-browser/OS installation enumeration, and cannot control Google external buttons.
 - Search strips common request filler words and reuses catalog aliases across Store and dashboard.
 - SHA-256 verifier accepts a raw hash (any case), a single GNU sha256sum line or BSD-style SHA256 (filename) = digest; rejects invalid input and compares actual bytes.
+
+
+### 3.1.4 — Public homepage visibility and Search Console
+Search Console showed 9 of 24 resources unavailable in a crawled 3.1.2 snapshot. The four visible reported URLs and current page resources returned HTTP 200 when checked. This does not establish why Google reported the errors. The site also hid the homepage behind first-launch onboarding on fresh web visits. The website now exposes a descriptive homepage immediately; only installed display modes automatically animate and offer an alias. Manual profile selection remains available; no existing local data is deleted. Tests distinguish a clean website, simulated installed app and disabled JavaScript. After deployment, inspect the canonical URL in Search Console, run Test Live URL, inspect screenshot/resources, then request indexing once. Old crawled results may remain until Google revisits.
