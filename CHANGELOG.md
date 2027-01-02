@@ -1,3 +1,9 @@
+## 2.6.0 – 2 January 2027
+
+- Dedicated navigation, emerald guide surfaces and simplified brand reveal.
+- Custom workflows, file handoff, comparison, action search, optional recovery and privacy dashboard.
+- Seven interactive samples, all-tool guides, tutorial update and opt-in installed-app local alerts.
+
 ## 2.5.0 – 2 January 2027
 
 - Scan/compress/secure and PDF compress/secure workflows, with local AES-256 encryption.

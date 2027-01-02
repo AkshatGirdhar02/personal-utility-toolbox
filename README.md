@@ -1,6 +1,6 @@
 # Personal Utility Toolbox
 
-Version 2.5.0 · 65 utilities. A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
+Version 2.6.0 · 65 utilities. A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
 
 **Status:** early public beta; real-device iOS testing is pending. Do not rely on it for critical document conversion without checking the output.
 
@@ -117,3 +117,6 @@ Distinct installed-app and web launch animations, skippable and motion-aware; co
 ### Version 2.5.0 (2 January 2027)
 
 Smart workflows create compact, optionally searchable scanned PDFs and encrypt them with qpdf AES-256. Existing PDFs can be compressed and protected in one action. Settings presets store only approved numeric or enumerated values. Local activity tracks utility opens, unique demonstrations, and successful secure workflows independently of discovery milestones.
+
+### Version 2.6.0
+Dedicated workspace sections, seven interactive exercises and 65 guides, custom PDF/image recipes, explicit result handoff, first-page/thumbnail comparison and opt-in local 24-hour recovery. Installed-app local notifications are permission-gated; true server push is not included.

@@ -1,7 +1,7 @@
 /* Toolbox 2.2 — local identity and curated offline assistant. */
 (()=>{
 "use strict";
-const $=id=>document.getElementById(id),nav=[...document.querySelectorAll('nav button[data-section]')],byId=new Map(nav.map(x=>[x.dataset.section,x])),special=new Set(["home","settings","installguide","report","feedback"]);
+const $=id=>document.getElementById(id),nav=[...document.querySelectorAll('nav button[data-section]')],byId=new Map(nav.map(x=>[x.dataset.section,x])),special=new Set(["home","settings","installguide","report","feedback","workflows","learning","activity","presets","updates","privacycenter","about"]);
 const name=id=>byId.get(id)?.lastChild.textContent.trim()||id;
 const activeTool=()=>location.hash.slice(1)||"home",reduced=matchMedia("(prefers-reduced-motion: reduce)");
 const storage="toolbox-local-alias-v1",seenKey="toolbox-alias-offered-v1";
@@ -200,7 +200,8 @@ function answer(q){
 }
 const log=$("assistantMessages"),suggestions=$("assistantSuggestions"),input=$("assistantInput");
 function navigate(id){closeModal();byId.get(id)?.click()}
-const sampleFor={qr:"qr",qrscan:"qr",pdf:"pdf",image:"image"};
+window.toolboxGuide=id=>guide[id]?.[1]||"";
+const sampleFor={qr:"qr",qrscan:"qr",pdf:"pdf",image:"image",imgcompress:"imgcompress",jsonformat:"jsonformat",texttools:"texttools",pdfnumbers:"pdfnumbers"};
 function append(text,kind,ids=[]){const node=document.createElement("div");node.className="assistant-message"+(kind==="user"?" user":"");node.textContent=text;for(const id of ids){if(!byId.has(id))continue;const b=document.createElement("button");b.type="button";b.className="assistant-tool-link";b.textContent="Open "+name(id)+" →";b.onclick=()=>navigate(id);node.append(b)}if(kind==="assistant")for(const lesson of new Set(ids.map(id=>sampleFor[id]).filter(Boolean))){const b=document.createElement("button");b.type="button";b.className="assistant-tool-link assistant-sample-link";b.textContent="✧ Try "+({qr:"QR",pdf:"PDF merge",image:"image resize"}[lesson])+" sample →";b.onclick=()=>openStudio("demo",lesson);node.append(b)}log.append(node);while(log.children.length>40)log.firstElementChild.remove();log.scrollTop=log.scrollHeight}
 function greet(){append("Hey"+(alias?", "+alias:"")+"! ✧\nI'm your offline guide to "+tools.length+" tools. Ask me about one or several tasks at once.","assistant")}
 function ask(q){q=q.trim().slice(0,1200);if(!q)return;append(q,"user");const nextRe=/\b(next (step|operation)|what (should|can) i do next|what next|after this)\b/i;let r;if(nextRe.test(q)&&window.toolboxNext){r=window.toolboxNext(activeTool());const other=q.split(/\b(?:and|or|also)\b|[?;]/i).filter(part=>part.trim()&&!nextRe.test(part));if(other.length){const more=answer(other.join(" and "));r={text:r.text+"\n\n"+more.text,ids:[...new Set([...r.ids,...more.ids])]}}}else r=answer(q);append(r.text,"assistant",r.ids);input.value=""}
@@ -211,8 +212,8 @@ function openStudio(mode,lesson){if(modal===$("assistantLayer"))closeModal();if(
 const practice=$("practiceCurrent");function updatePractice(){const id=activeTool();practice.hidden=!sampleFor[id];practice.onclick=()=>openStudio("demo",sampleFor[id])}
 nav.forEach(b=>b.addEventListener("click",()=>queueMicrotask(updatePractice)));window.addEventListener("hashchange",updatePractice);updatePractice();
 $("nextCurrent").onclick=()=>{showAssistant();ask("What should I do next?")};
-$("drawerLab").onclick=()=>openStudio("demo");
-$("homeSmartFiles").onclick=()=>openStudio("files");$("homeLearningLab").onclick=$("settingsLearningLab").onclick=$("assistantDemo").onclick=()=>openStudio("demo");$("studioClose").onclick=closeModal;$("studioLayer").addEventListener("click",e=>{if(e.target===$("studioLayer"))closeModal()});document.addEventListener("toolbox:studio-navigate",e=>{if(modal!==$("studioLayer"))return;closeModal();byId.get(e.detail)?.click()});
+$("drawerLab").onclick=()=>navigate("learning");
+window.toolboxStudio=openStudio;window.toolboxAsk=showAssistant; $("homeSmartFiles").onclick=()=>openStudio("files");$("homeLearningLab").onclick=$("settingsLearningLab").onclick=$("assistantDemo").onclick=()=>openStudio("demo");$("studioClose").onclick=closeModal;$("studioLayer").addEventListener("click",e=>{if(e.target===$("studioLayer"))closeModal()});document.addEventListener("toolbox:studio-navigate",e=>{if(modal!==$("studioLayer"))return;closeModal();byId.get(e.detail)?.click()});
 $("assistantClose").onclick=closeModal;$("assistantClear").onclick=()=>{log.replaceChildren();lastTool=null;greet()};$("assistantForm").onsubmit=e=>{e.preventDefault();ask(input.value)};
 $("assistantLayer").addEventListener("click",e=>{if(e.target===$("assistantLayer"))closeModal()});$("privacyLayer").addEventListener("click",e=>{if(e.target===$("privacyLayer"))closeModal()});
 document.addEventListener("keydown",e=>{if(!modal)return;if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();modal===$("identityLayer")?dismissIdentity():closeModal()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();e.stopImmediatePropagation()}else if(e.key==="Tab"){const items=[...modal.querySelectorAll("button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled])")].filter(x=>x.offsetParent!==null);if(!items.length)return;if(e.shiftKey&&document.activeElement===items[0]){e.preventDefault();items.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===items.at(-1)){e.preventDefault();items[0].focus()}}},true);

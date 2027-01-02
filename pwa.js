@@ -1,7 +1,7 @@
 
 (()=>{"use strict";
 const status=document.getElementById("pwaStatus"),progress=document.getElementById("pwaProgress"),retry=document.getElementById("pwaRetry"),install=document.getElementById("pwaInstall"),check=document.getElementById("pwaCheck"),apply=document.getElementById("pwaApply"),banner=document.getElementById("toolboxUpdateBanner"),updateStatus=document.getElementById("pwaUpdateStatus");
-const APP_VERSION="2.5.0";
+const APP_VERSION="2.6.0";
 let lastCheck=0,checking=false;
 let promptEvent=window.toolboxEarlyInstallPrompt||null,registration=null,applying=false,watched=new WeakSet(),controlled=!!navigator.serviceWorker?.controller;
 function failed(message){status.textContent=message;retry.hidden=false}
@@ -32,7 +32,7 @@ function showInstallGuide(){
  else steps("Install Toolbox on this device","Browser installation guide",["Open Toolbox in Chrome or Edge, or Safari on your Apple device.","Look for an install icon in the address bar or an Install app / Apps option in the browser menu.","Confirm the installation or add the website to your home screen if that is the available option."],"If you are using a private window or an in-app browser, open the link in your regular browser. Some browsers only support shortcuts.");
  guide.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});
 }
-function routeInstall(){if($("home").hidden){document.querySelector('nav button[data-section="home"]').click();}$("pwaSetup").scrollIntoView({behavior:"smooth",block:"start"});requestInstall()}
+function routeInstall(){if($("updates").hidden){document.querySelector('nav button[data-section="updates"]').click();}$("pwaSetup").scrollIntoView({behavior:"smooth",block:"start"});requestInstall()}
 async function requestInstall(){
  if(inApp()||confirmedInstalled||promptInFlight)return;
  const nativePrompt=promptEvent;
@@ -51,7 +51,7 @@ $("guideInstallNow").onclick=routeInstall;
 $("guideRestorePrompts").onclick=()=>{hideInstall=false;try{localStorage.removeItem("toolbox-install-dismissed")}catch{}syncInstall();refreshGuideStatus()};
 $("guideAndroidJump").onclick=()=>$("guideAndroid").scrollIntoView({block:"start",behavior:"smooth"});
 $("guideIOSJump").onclick=()=>$("guideIOS").scrollIntoView({block:"start",behavior:"smooth"});
-$("guideOffline").onclick=()=>{navigateHome();$("jumpUpdates").click()};
+$("guideOffline").onclick=()=>{document.querySelector('nav button[data-section="updates"]').click()};
 $("guideCopyLink").onclick=async()=>{const url=new URL("./",location.href).href;try{await navigator.clipboard.writeText(url);$("guideCopyStatus").textContent="Website link copied."}catch{$("guideCopyStatus").textContent=url}};
 function refreshGuideStatus(){$("guideCurrentStatus").textContent=(inApp()?"Running as an installed app. ":confirmedInstalled?"Installation confirmed. Launch the home-screen icon. ":"Running in browser mode. ")+status.textContent}
 new MutationObserver(refreshGuideStatus).observe(status,{childList:true,subtree:true,characterData:true});syncInstall();refreshGuideStatus();
@@ -77,7 +77,7 @@ async function checkUpdate(manual=true){
   if(!r.ok)throw Error("Version check failed");
   const latest=(await r.text()).trim();if(!/^\d+\.\d+\.\d+$/.test(latest))throw Error("Invalid version");
   if(latest===APP_VERSION){if(manual)updateStatus.textContent="You have the latest available version ("+APP_VERSION+").";return}
-  updateStatus.textContent="Version "+latest+" is available. Preparing changed app files…";
+  updateStatus.textContent="Version "+latest+" is available. Preparing changed app files…";window.toolboxVersionAlert?.(latest);
   await registration.update();watch(registration.installing);
   if(registration.waiting)offer();else if(registration.installing)updateStatus.textContent="Preparing update… You can keep using Toolbox.";else updateStatus.textContent="The new version is not ready on this server yet. Try again shortly.";
  }catch{if(manual)updateStatus.textContent="Could not confirm the latest version. Your current app is still usable. Try again later."}
