@@ -3,6 +3,7 @@
 const $=id=>document.getElementById(id),nav=[...document.querySelectorAll('nav button[data-section]')],byId=new Map(nav.map(b=>[b.dataset.section,b])),name=id=>byId.get(id)?.lastChild.textContent.trim(),valid=id=>byId.has(id),special=new Set(["home","settings","report","installguide","feedback"]);
 let active="home",currentRail="home",routing=false,toastTimer;
 function toast(msg){$("appToast").textContent=msg;$("appToast").hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("appToast").hidden=true,3500)}
+document.addEventListener("toolbox:workspace-toast",e=>toast(e.detail));
 function rail(id){currentRail=id;document.querySelectorAll('[data-rail]').forEach(b=>{if(b.dataset.rail===id)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})}
 function navigate(id){if(valid(id))byId.get(id).click()}
 function routeFromHash(){const id=location.hash.slice(1);routing=true;navigate(valid(id)?id:"home");routing=false}
@@ -71,7 +72,7 @@ for(const group of groups){const label=group.querySelector(".navlabel").textCont
 const tile=document.createElement("button");tile.type="button";tile.className="collection-tile";tile.dataset.tint=info[1];tile.setAttribute("aria-label","Explore "+label+", "+count+" tools");const icon=document.createElement("span");icon.className="collection-icon";icon.setAttribute("aria-hidden","true");icon.textContent=info[0];const title=document.createElement("span"),strong=document.createElement("strong"),small=document.createElement("small");strong.textContent=label;small.textContent=count+" tools";title.append(strong,small);tile.append(icon,title);tile.onclick=()=>{const chip=[...$("categoryChips").children].find(b=>b.textContent===label);chip?.click();$("homeResultsCount").scrollIntoView({block:"nearest",behavior:"smooth"})};$("collectionGrid").append(tile);
 const jump=document.createElement("button");jump.type="button";jump.textContent=info[2];jump.setAttribute("aria-label","Jump to "+label);jump.onclick=()=>group.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});$("drawerJump").append(jump)}
 $("menuSearch").addEventListener("input",()=>{$("drawerJump").hidden=!!$("menuSearch").value.trim()});
-$("drawerWhatsNew").onclick=()=>{go("settings");$("releaseNotes").open=true;$("releaseNotes").scrollIntoView({block:"center",behavior:"smooth"})};
+$("drawerWhatsNew").onclick=()=>{go("settings");document.dispatchEvent(new CustomEvent("toolbox:settings-tab",{detail:"help"}));$("releaseNotes").open=true;$("releaseNotes").scrollIntoView({block:"center",behavior:"smooth"})};
 const related={pdf:["pdfcompress","pdforganize","pdfword"],pdfcompress:["pdf","pdfnumbers","pdfimages"],image:["imgcompress","imgconvert","collage"],imgcompress:["image","imgconvert","metaclean"],scan:["imagespdf","extracttext","pdfcompress"],qr:["qrscan","barcode"],qrscan:["qr","barcode"],pdfword:["wordpdf","pdfannotate"],wordpdf:["pdfword","pdfcompress"],audiotrim:["audio43","subtitle43"],focustimer:["datecalc","randompick"],randompick:["focustimer","billsplit"]};
 for(const b of nav){const id=b.dataset.section;if(special.has(id))continue;const section=$(id);if(!section)continue;const ids=related[id]||[...b.closest(".nav-group").querySelectorAll("button[data-section]")].map(v=>v.dataset.section).filter(x=>x!==id).slice(0,3);if(!ids.length)continue;const panel=document.createElement("div");panel.className="related-tools";const h=document.createElement("h3");h.textContent="You might also need";const row=document.createElement("div");row.className="row";for(const dest of ids){const target=map.get(dest);if(!target)continue;const button=document.createElement("button");button.type="button";button.textContent=target.lastChild.textContent.trim()+" →";button.onclick=()=>go(dest);row.append(button)}panel.append(h,row);section.append(panel)}
 const motion=matchMedia("(prefers-reduced-motion: reduce)"),checkbox=$("launchMotion"),launch=window.toolboxLaunch;let enabled=launch.enabled(),hiddenAt=0;checkbox.checked=enabled;
@@ -81,7 +82,7 @@ $("launchPreview").onclick=()=>launch.play("app");$("launchPreviewWeb").onclick=
 document.addEventListener("visibilitychange",()=>{if(document.hidden){hiddenAt=Date.now();return}const idle=hiddenAt&&Date.now()-hiddenAt>=30000;hiddenAt=0;if(idle&&launch.current()==="app"&&!location.hash&&$("tourLayer").hidden&&$("identityLayer").hidden&&$("assistantLayer").hidden&&$("privacyLayer").hidden&&$("studioLayer").hidden&&!$("utilityDrawer").classList.contains("open"))launch.play("app")});
 function motionChanged(){if(motion.matches)launch.stop();status()}
 if(motion.addEventListener)motion.addEventListener("change",motionChanged);else motion.addListener(motionChanged);status();
-document.addEventListener("toolbox:workspace-toast",e=>toast(e.detail));
+
 
 })();
 

@@ -342,3 +342,41 @@ button.is-working{cursor:progress}
 @media(prefers-reduced-motion:reduce){.brand-launch{display:none!important}}
 @media(prefers-reduced-motion:no-preference){#appToast:not([hidden]){animation:toast-rise-240 .25s cubic-bezier(.2,.8,.2,1) both}}
 @keyframes toast-rise-240{from{opacity:0;transform:translate(-50%,8px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+
+/* v2.5: stable brand, focused settings and workflow controls */
+:root:not([data-accent="mint"]) .experience-hero,.experience-hero{background:linear-gradient(135deg,#0b5148 0%,#126554 66%,#197963 100%)!important;overflow:hidden!important;overflow-anchor:none;min-height:0!important;height:auto!important;display:block}
+@supports(overflow:clip){.experience-hero{overflow:clip!important}}
+.experience-hero .hero-top{position:relative;flex-shrink:0;min-height:40px}
+.experience-hero h1{position:relative;transform:none!important}
+.home-access{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:15px;margin:14px 0;box-shadow:var(--elev)}
+.home-access h2{margin:0 0 10px;font-size:18px}
+.home-access-grid,.home-access .workspace-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 8px}
+.home-access-grid button,.home-access .workspace-actions button{text-align:left;display:grid;align-content:start;justify-items:start;gap:4px;white-space:normal;min-width:0;min-height:95px;padding:12px!important;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:12px}
+.home-access-grid button>span,.home-access .workspace-actions button>span:first-child{font-size:21px;line-height:1;color:var(--green)}
+.home-access button strong,.home-access button small{display:block}.home-access button small{font-size:11px;color:var(--muted);font-weight:500}
+.workflow-options{display:grid;gap:7px;margin:0 0 9px}.workflow-options button{text-align:left;white-space:normal;color:var(--green)}
+.settings-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 15px;scroll-margin-top:85px}
+.settings-nav button{padding:11px 5px!important;font-size:12px;min-width:0;white-space:normal;min-height:42px}
+.settings-nav button[aria-pressed="true"]{background:var(--pale);border-color:var(--green);color:var(--green);font-weight:750}
+#settings>.card[hidden],.workflow-options[hidden]{display:none!important}
+.activity-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.activity-metrics>div{min-width:0;display:grid;gap:4px;padding:10px 5px;text-align:center;background:var(--pale);border-radius:12px}
+.activity-metrics strong{font-size:22px;color:var(--green)}.activity-metrics small{font-size:11px;color:var(--muted)}
+.activity-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;padding:8px 0}.activity-row progress{grid-column:1/-1;width:100%;height:7px;accent-color:var(--green)}.activity-row strong{font-size:12px;color:var(--muted)}
+.preset-controls{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;margin:12px 0;display:grid;gap:7px}
+.preset-fields{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:center}.preset-fields input,.preset-fields select{width:100%;min-width:0}.preset-fields button{white-space:normal}.preset-controls p{margin:0}
+.preset-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:9px 0;border-bottom:1px solid var(--line)}.preset-row span{flex:1 1 140px;word-break:break-word}
+.workflow-card{border:2px solid var(--green)!important;scroll-margin-top:80px}.workflow-card h2{color:var(--green)}.workflow-card button{margin:5px 4px 0 0}.workflow-card .status{overflow-wrap:anywhere}
+.brand-launch{animation:case-screen-exit 4.2s both}
+.brand-launch[data-mode=web]{animation:case-screen-exit 1.5s both}
+.launch-case-lid{top:-25px;height:55px;transform-origin:50% 100%;z-index:3;animation:case-hinge-250 2.95s .35s cubic-bezier(.22,.75,.25,1) both}
+.launch-case-handle{top:-14px;animation:none;z-index:-1;transform:none}
+@keyframes case-hinge-250{0%,10%{transform:rotateX(68deg)}35%,100%{transform:rotateX(0deg)}}
+.launch-category{animation-duration:3s;animation-delay:calc(1s + var(--delay))}
+.launch-halo{animation-duration:3.7s}
+.brand-launch .launch-name{animation-delay:2s}.brand-launch .launch-sub{animation-delay:2.2s}
+.brand-launch[data-mode=web] .launch-case-lid{animation-duration:.65s;animation-delay:.1s}
+.brand-launch[data-mode=web] .launch-case-handle{animation:none}
+.brand-launch[data-mode=web] .launch-name{animation-delay:.16s}.brand-launch[data-mode=web] .launch-sub{animation-delay:.26s}
+@media(max-width:540px){.settings-nav{grid-template-columns:repeat(3,minmax(0,1fr))}.settings-nav button{font-size:12px}.home-access{padding:12px}}
+@media(prefers-reduced-motion:reduce){.brand-launch{display:none!important}}

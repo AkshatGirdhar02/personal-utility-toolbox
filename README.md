@@ -1,6 +1,6 @@
 # Personal Utility Toolbox
 
-Version 2.4.0 · 65 utilities. A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
+Version 2.5.0 · 65 utilities. A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
 
 **Status:** early public beta; real-device iOS testing is pending. Do not rely on it for critical document conversion without checking the output.
 
@@ -19,7 +19,7 @@ The install button is always available in the browser view, including the home a
 ## Home and release packages
 Browse categories, search, favorites and recent tools. The mobile quick-navigation bar works offline. A tool-specific link carries only its tool ID, not any input or output. The issue form shows loading, slow-connection recovery, and confirmed submission status. No Tally paid customization is enabled.
 
-Appearance & about displays the public release archive download count when online; this is not a count of PWA installs. No install tracking is added. Release and repository links are not shown in the app. The public GitHub Pages code remains publicly accessible. Use the Pages link to install on phones.
+Settings → About displays the public release archive download count when online; this is not a count of PWA installs. No install tracking is added. Release and repository links are not shown in the app. The public GitHub Pages code remains publicly accessible. Use the Pages link to install on phones.
 
 ## Privacy
 Selected documents, photos, audio, videos, passwords and processing results are handled locally by the application. There is no application account or server-side conversion. Initial setup requests static files from this GitHub Pages site and the pinned FFmpeg and HEIC engine files from jsDelivr or unpkg as a checksum-verified fallback; the hosting providers may receive standard request metadata such as IP address. No selected files are sent to these providers. The app verifies SHA-256 checksums of downloaded media engines before using them. External links opened by the user are separate websites. Browser/OS storage behavior and user-selected save/share destinations remain under the user's control.
@@ -113,3 +113,7 @@ TV cast uses the browser-native Remote Playback or AirPlay picker when supported
 ### Version 2.4.0 (2 January 2027)
 
 Distinct installed-app and web launch animations, skippable and motion-aware; contextual sample demonstrations, surprise discovery and milestone celebrations. No additional model or library downloads.
+
+### Version 2.5.0 (2 January 2027)
+
+Smart workflows create compact, optionally searchable scanned PDFs and encrypt them with qpdf AES-256. Existing PDFs can be compressed and protected in one action. Settings presets store only approved numeric or enumerated values. Local activity tracks utility opens, unique demonstrations, and successful secure workflows independently of discovery milestones.

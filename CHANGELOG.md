@@ -1,3 +1,10 @@
+## 2.5.0 – 2 January 2027
+
+- Scan/compress/secure and PDF compress/secure workflows, with local AES-256 encryption.
+- Named settings presets and private activity counts.
+- Focused settings pages, prominent learning lab and workflow entries; contextual next-step suggestions.
+- Stable emerald banner and slower, hinged launch reveal.
+
 ## 2.4.0 – 2 January 2027
 
 - Installed-app launch: animated toolbox opens and seven category tiles emerge. Web links use a shorter welcome; both previews and skip control are available.
