@@ -41,3 +41,12 @@ assert not demo["reviews"]
 mod.approve(demo, "pdf", "5", "Test", "2027-01-02", "developer")
 assert demo["reviews"][0]["text"] == "Developer review: Test"
 print("PASS public schema, valid approval, duplicate protection, unsafe content rejection, removal and developer disclosure")
+
+for u,d in [("", "2027-01-02"), ("Select a utility (approve only)", "2027-01-02"), ("pdf", "")]:
+    try:
+        mod.approve(demo, u, "5", "", d)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Incomplete approval accepted")
+print("PASS missing utility/date and dropdown placeholder rejected")

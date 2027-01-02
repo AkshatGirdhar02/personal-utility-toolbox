@@ -1,3 +1,8 @@
+## 3.1.2 — 2 January 2027
+- Review workflow defaults to non-mutating rebuild; explicit utility and date required for approval.
+- Live review refresh, canonical offline fallback, clearly disclosed developer reviews.
+- Documented failure diagnosis and moderation procedure.
+
 ## 3.1.1 – 2 January 2027 — Interaction and installation fixes
 
 - Preserve emerald collection-card contrast during touch, hover, press and focus.

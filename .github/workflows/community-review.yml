@@ -5,11 +5,81 @@ on:
       action:
         description: "Approve, remove, or retry Pages deployment"
         type: choice
-        options: [approve, remove, rebuild]
-        default: approve
+        options: [rebuild, approve, remove]
+        default: rebuild
+        required: true
       utility:
-        description: "Exact utility title (e.g. PDF splitter & merger) or ID"
-        type: string
+        description: "For approve: select the utility from Tally submission"
+        type: choice
+        default: "Select a utility (approve only)"
+        options:
+          - "Select a utility (approve only)"
+          - "PDF splitter & merger"
+          - "PDF compressor"
+          - "PDF page organizer"
+          - "PDF annotator"
+          - "Images to PDF"
+          - "PDF to images"
+          - "PDF to Word"
+          - "Word to PDF"
+          - "PDF password protector"
+          - "PDF password remover"
+          - "PDF watermark creator"
+          - "PDF signer"
+          - "PDF page numbers"
+          - "Document scanner"
+          - "Text extractor"
+          - "PowerPoint to PDF"
+          - "PowerPoint to Word"
+          - "PowerPoint to images"
+          - "PowerPoint text & notes extractor"
+          - "PowerPoint media extractor"
+          - "PowerPoint slide organizer"
+          - "Images to PowerPoint"
+          - "PDF to PowerPoint"
+          - "Batch image resizer"
+          - "Image compressor"
+          - "Image format converter"
+          - "Passport photo maker"
+          - "Background remover"
+          - "Screenshot stitcher"
+          - "Image colour picker"
+          - "HEIC to JPG"
+          - "GIF creator"
+          - "Watermark remover"
+          - "Photo redaction"
+          - "Image collage maker"
+          - "Photo metadata cleaner"
+          - "QR code creator"
+          - "QR code scanner"
+          - "Barcode generator & scanner"
+          - "Video converter"
+          - "Audio trimmer"
+          - "Audio converter"
+          - "Offline speech to text"
+          - "Subtitle generator"
+          - "TV cast & screen mirroring"
+          - "File encryption & decryption"
+          - "ZIP creator & extractor"
+          - "Password generator"
+          - "Duplicate & disk analyzer"
+          - "Batch renamer"
+          - "Text toolkit"
+          - "Unit converter"
+          - "Date calculator"
+          - "JSON formatter"
+          - "Percentage & GST calculator"
+          - "Bill splitter"
+          - "CSV & JSON converter"
+          - "File checksum verifier"
+          - "Timestamp converter"
+          - "Speaker water eject tone"
+          - "Screen pixel tester"
+          - "Touchscreen tester"
+          - "Text comparison"
+          - "Focus timer"
+          - "Random picker & number generator"
+          - "Résumé analyzer & enhancer"
       stars:
         description: "Whole number 1-5 (approval only)"
         type: choice
@@ -61,7 +131,16 @@ jobs:
           REVIEW_CONFIRMED: ${{ inputs.confirmed }}
         run: |
           set -euo pipefail
-          test "$REVIEW_CONFIRMED" = true
+          if [ "$REVIEW_CONFIRMED" != true ]; then
+            echo 'Check confirmed after reviewing the consent and privacy, or authorizing rebuild/removal.' | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          if [ "$REVIEW_ACTION" = approve ]; then
+            if [ -z "$REVIEW_UTILITY" ] || [ "$REVIEW_UTILITY" = "Select a utility (approve only)" ] || [ -z "$REVIEW_DATE" ]; then
+              echo 'Approval needs the utility and submission date (YYYY-MM-DD). Select rebuild to refresh an already approved snapshot; no new review will be approved.' | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+          fi
           python scripts/check-community-reviews.py
           if [ "$REVIEW_ACTION" != rebuild ]; then
             python scripts/approve-community-review.py
@@ -82,6 +161,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          if curl -fsSL --max-time 10 "https://akshatgirdhar02.github.io/personal-utility-toolbox/community-reviews.json?review-check=$(date +%s)" -o /tmp/live-reviews.json && cmp -s community-reviews.json /tmp/live-reviews.json; then
+            echo 'Public review snapshot is already current. Open the utility details and tap Refresh reviews.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           echo 'Snapshot committed. Requesting the branch-based Pages rebuild.' >> "$GITHUB_STEP_SUMMARY"
           if ! gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" >/dev/null; then
             echo 'Pages build request failed. The approved snapshot stays on main; an owner can request a Pages rebuild or run this workflow again with rebuild.' >> "$GITHUB_STEP_SUMMARY"
