@@ -1,7 +1,7 @@
 
 (()=>{"use strict";
 const status=document.getElementById("pwaStatus"),progress=document.getElementById("pwaProgress"),retry=document.getElementById("pwaRetry"),install=document.getElementById("pwaInstall"),check=document.getElementById("pwaCheck"),apply=document.getElementById("pwaApply"),banner=document.getElementById("toolboxUpdateBanner"),updateStatus=document.getElementById("pwaUpdateStatus");
-const APP_VERSION="3.1.0";
+const APP_VERSION="3.1.1";
 let lastCheck=0,checking=false;
 let promptEvent=window.toolboxEarlyInstallPrompt||null,registration=null,applying=false,watched=new WeakSet(),controlled=!!navigator.serviceWorker?.controller;
 function failed(message){status.textContent=message;retry.hidden=false}
@@ -13,15 +13,15 @@ function applyUpdate(){if(!confirm("Save or download any work in progress before
 const $=id=>document.getElementById(id),installHero=$("installHero"),installSettings=$("installSettings"),guide=$("pwaInstallGuide"),installState=$("pwaInstallState"),closeGuide=$("pwaInstallClose");
 const standaloneMode=matchMedia("(display-mode: standalone)"),minimalMode=matchMedia("(display-mode: minimal-ui)"),overlayMode=matchMedia("(display-mode: window-controls-overlay)");
 const ua=navigator.userAgent||"",isIOS=/iPad|iPhone|iPod/i.test(ua)||(/Macintosh|MacIntel/i.test(ua+" "+navigator.platform)&&navigator.maxTouchPoints>1),isAndroid=/Android/i.test(ua);
-const installKey="toolbox-install-observed-v1";let observed=false;try{observed=localStorage.getItem(installKey)==="1"}catch{};let confirmedInstalled=false,promptInFlight=false,accepted=false,hideInstall=false;try{hideInstall=localStorage.getItem("toolbox-install-dismissed")==="1"}catch{}
+const installKey="toolbox-install-observed-v1";let observed=false,relatedInstalled=false,relatedPending=false;try{observed=localStorage.getItem(installKey)==="1"}catch{};let confirmedInstalled=false,promptInFlight=false,accepted=false,hideInstall=false;try{hideInstall=localStorage.getItem("toolbox-install-dismissed")==="1"}catch{}
 const inApp=()=>navigator.standalone===true||standaloneMode.matches||minimalMode.matches||overlayMode.matches;
 function rememberInstall(){observed=true;try{localStorage.setItem(installKey,"1")}catch{}}
 function dismissGuide(){guide.hidden=true;install.setAttribute("aria-expanded","false")}
 function syncInstall(){
- if(inApp()||confirmedInstalled)rememberInstall();const installed=inApp()||confirmedInstalled||observed;$("guideInstallNow").hidden=installed||hideInstall;$("guideInstallNow").disabled=promptInFlight;$("guideRestorePrompts").hidden=inApp()||confirmedInstalled||(!observed&&!hideInstall);
- [install,installHero,installSettings].forEach(b=>{if(b){b.hidden=installed||hideInstall;b.disabled=promptInFlight}});$("pwaHideInstall").hidden=installed||hideInstall;
+ if(inApp()||confirmedInstalled)rememberInstall();const installed=inApp()||confirmedInstalled||relatedInstalled||observed;$("guideInstallNow").hidden=installed||hideInstall;$("guideInstallNow").disabled=promptInFlight||relatedPending;$("guideRestorePrompts").hidden=inApp()||confirmedInstalled||relatedInstalled||(!observed&&!hideInstall);
+ [install,installHero,installSettings].forEach(b=>{if(b){b.hidden=installed||hideInstall;b.disabled=promptInFlight||relatedPending}});$("pwaHideInstall").hidden=installed||hideInstall;
  if(hideInstall&&!installed){dismissGuide();installState.textContent="Install prompts hidden on this browser. Open Toolbox from your Home Screen. You can show installation help in Settings.";return}
- if(installed){dismissGuide();installState.textContent=inApp()?"✓ Toolbox is running as an installed app.":confirmedInstalled?"✓ Toolbox was installed. Open it from your home screen or launcher.":"Toolbox was previously opened or installed in this browser. Check your existing icon before installing again. If removed, restore installation prompts in the guide.";return;}
+ if(installed){dismissGuide();installState.textContent=inApp()?"✓ Toolbox is running as an installed app.":(confirmedInstalled||relatedInstalled)?"✓ Toolbox was installed. Open it from your home screen or launcher.":"Toolbox was previously opened or installed in this browser. Check your existing icon before installing again. If removed, restore installation prompts in the guide.";return;}
  installState.textContent=accepted?"Installation was accepted. Look for Toolbox on your home screen or launcher.":isIOS?"Safari browser mode. If Toolbox is already on your Home Screen, open its icon instead. Tap Install app for the steps.":promptEvent?"Ready to install. Tap Install app to open your browser's installation prompt.":"Tap Install app for the installation steps on this device.";
 }
 function steps(title,subtitle,items,tip){
@@ -35,27 +35,43 @@ function showInstallGuide(){
 }
 function routeInstall(){if($("updates").hidden){document.querySelector('nav button[data-section="updates"]').click();}$("pwaSetup").scrollIntoView({behavior:"smooth",block:"start"});requestInstall()}
 async function requestInstall(){
- if(inApp()||confirmedInstalled||observed||hideInstall||promptInFlight){syncInstall();return;}
+ if(inApp()||confirmedInstalled||relatedInstalled||observed||hideInstall||promptInFlight||relatedPending){syncInstall();return;}
  const nativePrompt=promptEvent;
  if(!nativePrompt){showInstallGuide();return;}
+ if(!confirm("Before installing: check your Home Screen or app drawer for Toolbox. If it is already there, cancel and open that icon. Install a new copy only if it is not already installed."))return;
  promptEvent=null;window.toolboxEarlyInstallPrompt=null;promptInFlight=true;dismissGuide();syncInstall();
  try{const result=await nativePrompt.prompt();const choice=result?.outcome?result:await nativePrompt.userChoice;if(choice?.outcome==="accepted"){accepted=true;rememberInstall();syncInstall()}else showInstallGuide()}
  catch{showInstallGuide()}finally{promptInFlight=false;syncInstall()}
 }
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();if(!inApp()&&!confirmedInstalled){promptEvent=e;accepted=false;syncInstall()}});
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();if(!inApp()&&!confirmedInstalled&&!relatedInstalled){promptEvent=e;accepted=false;syncInstall()}});
 window.addEventListener("appinstalled",()=>{confirmedInstalled=true;promptEvent=null;window.toolboxEarlyInstallPrompt=null;syncInstall()});
 for(const media of [standaloneMode,minimalMode,overlayMode]){if(media.addEventListener)media.addEventListener("change",syncInstall);else media.addListener?.(syncInstall)}
 install.onclick=requestInstall;installHero.onclick=routeInstall;installSettings.onclick=routeInstall;closeGuide.onclick=()=>{dismissGuide();install.focus({preventScroll:true})};$("pwaHideInstall").onclick=()=>{hideInstall=true;try{localStorage.setItem("toolbox-install-dismissed","1")}catch{}syncInstall()};function navigateHome(){document.querySelector('nav button[data-section="home"]').click()}
 function openFullGuide(){document.querySelector('nav button[data-section="installguide"]').click();refreshGuideStatus()}
 for(const id of ["installHelp","homeInstallGuide","setupInstallGuide"])$(id).onclick=openFullGuide;
 $("guideInstallNow").onclick=routeInstall;
-$("guideRestorePrompts").onclick=()=>{if(inApp()||confirmedInstalled)return;hideInstall=false;observed=false;accepted=false;try{localStorage.removeItem(installKey);localStorage.removeItem("toolbox-install-dismissed")}catch{}syncInstall();refreshGuideStatus()};
+$("guideRestorePrompts").onclick=()=>{if(inApp()||confirmedInstalled||relatedInstalled)return;hideInstall=false;observed=false;accepted=false;try{localStorage.removeItem(installKey);localStorage.removeItem("toolbox-install-dismissed")}catch{}syncInstall();refreshGuideStatus()};
 $("guideAndroidJump").onclick=()=>$("guideAndroid").scrollIntoView({block:"start",behavior:"smooth"});
 $("guideIOSJump").onclick=()=>$("guideIOS").scrollIntoView({block:"start",behavior:"smooth"});
 $("guideOffline").onclick=()=>{document.querySelector('nav button[data-section="updates"]').click()};
 $("guideCopyLink").onclick=async()=>{const url=new URL("./",location.href).href;try{await navigator.clipboard.writeText(url);$("guideCopyStatus").textContent="Website link copied."}catch{$("guideCopyStatus").textContent=url}};
 window.addEventListener("storage",e=>{if(e.key===installKey){observed=e.newValue==="1";syncInstall();refreshGuideStatus()}});
-function refreshGuideStatus(){$("guideCurrentStatus").textContent=(inApp()?"Running as an installed app. ":confirmedInstalled?"Installation confirmed. Launch the home-screen icon. ":observed?"Previously installed or launched here. Check your existing icon. ":"Running in browser mode. ")+status.textContent}
+function refreshGuideStatus(){$("guideCurrentStatus").textContent=(inApp()?"Running as an installed app. ":(confirmedInstalled||relatedInstalled)?"Installation confirmed. Launch the home-screen icon. ":observed?"Previously installed or launched here. Check your existing icon. ":"Running in browser mode. ")+status.textContent}
+// Positive same-scope browser detection works even when browser storage has no prior marker.
+async function detectRelatedInstall(){
+ if(inApp()||typeof navigator.getInstalledRelatedApps!=="function"||relatedPending)return;
+ relatedPending=true;syncInstall();
+ try{
+  const apps=await Promise.race([navigator.getInstalledRelatedApps(),new Promise(resolve=>setTimeout(()=>resolve(null),2000))]);
+  const manifestURL="https://akshatgirdhar02.github.io/personal-utility-toolbox/manifest.webmanifest",appID=new URL("./",manifestURL).href;
+  if(Array.isArray(apps)){
+   relatedInstalled=apps.some(a=>a?.platform==="webapp"&&(a.url===manifestURL||a.id===appID));
+   if(relatedInstalled){rememberInstall();dismissGuide();}
+  }
+ }catch{/* Unsupported, policy blocked or unavailable. Do not infer absence. */}
+ finally{relatedPending=false;syncInstall();refreshGuideStatus()}
+}
+window.addEventListener("pageshow",detectRelatedInstall);window.addEventListener("focus",detectRelatedInstall);detectRelatedInstall();
 new MutationObserver(refreshGuideStatus).observe(status,{childList:true,subtree:true,characterData:true});syncInstall();refreshGuideStatus();
 document.getElementById("toolboxUpdateLater").onclick=()=>banner.hidden=true;
 document.getElementById("toolboxUpdateNow").onclick=apply.onclick=applyUpdate;

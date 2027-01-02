@@ -1,3 +1,10 @@
+## 3.1.1 – 2 January 2027 — Interaction and installation fixes
+
+- Preserve emerald collection-card contrast during touch, hover, press and focus.
+- Detect installed related PWAs when the browser supports the API; retain the explicit fallback and manual install guard.
+- Versioned notification icon and badge; installed-only test alert for platform diagnostics.
+- Correct Tally version metadata and add interaction regression tests and operations documentation.
+
 ## 3.0.0 – 2 January 2027 — Build your own Toolbox
 
 - Utility Store: all 66 utilities, category/search filters, detail pages, two real interface previews per utility (132 total), private stars/reviews, Add/Remove, My utilities, optional hamburger shortcuts.

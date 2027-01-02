@@ -2,7 +2,7 @@ name: Publish downloadable Toolbox package
 on:
   push:
     branches: [main]
-    paths: [release-version.txt, .github/workflows/publish-package.yml, scripts/release-check.cjs, scripts/product-check.cjs, scripts/voice-check.cjs, scripts/install-check.cjs, scripts/voice-question.wav, community-reviews.json]
+    paths: [release-version.txt, .github/workflows/publish-package.yml, scripts/release-check.cjs, scripts/product-check.cjs, scripts/voice-check.cjs, scripts/install-check.cjs, scripts/interaction-check.cjs, scripts/voice-question.wav, community-reviews.json]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -32,6 +32,7 @@ jobs:
           node scripts/product-check.cjs
           node scripts/voice-check.cjs
           node scripts/install-check.cjs
+          node scripts/interaction-check.cjs
   publish:
     needs: quality
     if: github.event_name != 'pull_request'

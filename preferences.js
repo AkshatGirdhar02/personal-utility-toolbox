@@ -17,7 +17,7 @@ get("themeQuick").addEventListener("click",()=>choose(root.dataset.theme==="dark
 if(media.addEventListener)media.addEventListener("change",applyTheme);else media.addListener(applyTheme);applyTheme();
 get("aboutReport").onclick=()=>document.querySelector('nav button[data-section="report"]').click();
 // Feedback is opt-in. Form fields and submission payloads are never retained by Toolbox.
-const FORM_ID="GeLalz",APP_VERSION="3.0.0",configured=/^[A-Za-z0-9]{4,20}$/.test(FORM_ID);
+const FORM_ID="GeLalz",APP_VERSION="3.1.1",configured=/^[A-Za-z0-9]{4,20}$/.test(FORM_ID);
 let previousTool="General / app issue",loadedTool="",state="idle",timer=0,frameLoaded=false;
 const open=get("reportOpen"),external=get("reportExternal"),frame=get("reportFrame"),connection=get("reportConnection"),wrap=get("reportFrameWrap"),loading=get("reportLoading"),retry=get("reportRetry"),reveal=get("reportReveal"),fresh=get("reportNew"),success=get("reportSuccess");
 function reportURL(embed){const u=new URL("https://tally.so/"+(embed?"embed/":"r/")+FORM_ID);u.searchParams.set("tool",previousTool);u.searchParams.set("version",APP_VERSION);if(embed){u.searchParams.set("hideTitle","1");u.searchParams.set("alignLeft","1");u.searchParams.set("dynamicHeight","1")}return u.href}
@@ -35,7 +35,7 @@ window.addEventListener("online",()=>{render();if(loadedTool===previousTool&&sta
 /* Separate opt-in feedback form: never loaded as part of offline preparation. */
 (()=>{
 "use strict";
-const $=id=>document.getElementById(id),FORM_ID="e5LGvl",VERSION="3.0.0",frame=$("feedbackFrame"),wrap=$("feedbackFrameWrap"),open=$("feedbackOpen"),external=$("feedbackExternal"),fresh=$("feedbackNew"),loading=$("feedbackLoading"),retry=$("feedbackRetry"),reveal=$("feedbackReveal"),success=$("feedbackSuccess");
+const $=id=>document.getElementById(id),FORM_ID="e5LGvl",VERSION="3.1.1",frame=$("feedbackFrame"),wrap=$("feedbackFrameWrap"),open=$("feedbackOpen"),external=$("feedbackExternal"),fresh=$("feedbackNew"),loading=$("feedbackLoading"),retry=$("feedbackRetry"),reveal=$("feedbackReveal"),success=$("feedbackSuccess");
 let state="idle",timer=0,frameLoaded=false;
 function url(embed){const u=new URL("https://tally.so/"+(embed?"embed/":"r/")+FORM_ID);u.searchParams.set("version",VERSION);if(embed){u.searchParams.set("hideTitle","1");u.searchParams.set("alignLeft","1");u.searchParams.set("dynamicHeight","1")}return u.href}
 function render(){const online=navigator.onLine,waiting=state==="loading"||state==="slow";$("feedbackConnection").textContent=online?"● Online · ready to share feedback":"Offline · reconnect to send feedback"+(state!=="idle"?". Your form remains open.":"");$("feedbackConnection").classList.toggle("error",!online);open.hidden=state!=="idle";open.disabled=!online||state!=="idle";external.href=url(false);external.hidden=!online;fresh.hidden=!online||!["ready","sent"].includes(state);loading.hidden=!online||!waiting;wrap.hidden=!online||state==="idle";wrap.classList.toggle("waiting-frame",waiting);wrap.setAttribute("aria-hidden",String(waiting));frame.tabIndex=waiting?-1:0;success.hidden=state!=="sent";retry.hidden=state!=="slow";reveal.hidden=state!=="slow"||!frameLoaded;$("feedbackLoadingTitle").textContent=state==="slow"?"Taking longer than expected":"Loading feedback form…";$("feedbackLoadingMessage").textContent=state==="slow"?"Wait, retry, or open the form in your browser.":"Connecting securely to Tally. No need to refresh."}
