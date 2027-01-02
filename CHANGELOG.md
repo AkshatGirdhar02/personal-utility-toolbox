@@ -1,3 +1,10 @@
+## 2.7.0 – 2 January 2027
+
+- Per-tool step-by-step tutorials and résumé coach with local text analysis, explicit edit approval, undo and DOCX export.
+- Distinguish visits from recognized completed results; remove routine progress reset; preserve past rewards.
+- Terminal password protection guidance, installed-only onboarding and learning alerts, batch queue, accessibility, recommendations and elapsed-time estimates.
+- Developer and project context documentation. Closed-app server push remains unimplemented.
+
 ## 2.6.0 – 2 January 2027
 
 - Dedicated navigation, emerald guide surfaces and simplified brand reveal.

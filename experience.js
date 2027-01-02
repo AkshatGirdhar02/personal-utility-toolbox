@@ -99,7 +99,7 @@ const steps=[
  ["#collectionGrid .collection-tile:first-child","Explore by category","Browse groups of related tools when you are not sure what to search for."],
  ['[data-home-mode="favorites"]',"Keep your favorites close","Tap the star on a tool card to save it. Find saved tools here or in the bottom navigation."],
  ["#dailyDiscovery","Discover something useful","A different tool is suggested every day. Tap Another to explore more, even offline."],
- ["#homeLearningLab","Learning Lab","Practice interactive examples without your own files; browse guides for all 65 utilities."],
+ ["#homeLearningLab","Learning Lab","Practice interactive examples without your own files; browse guides for all 66 utilities."],
  ["#homeWorkflow","Smart workflows","Run connected operations, or build and save a custom workflow."],
  ["#menuToggle","Stay up to date","Open App & updates in the menu to check versions and optional alerts."],
  ["#menuToggle","Help shape Toolbox","Open the menu to share feedback or report an issue."]
