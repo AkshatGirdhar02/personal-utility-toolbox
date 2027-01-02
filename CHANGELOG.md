@@ -155,3 +155,22 @@
 
 ### Validation
 Using a synthetic three-slide PPTX with basic positioned text, an image and notes, a real Chromium instance in a mobile viewport was taken offline after caching. All eight tool workflows generated downloads. Independent parsers verified PDF page count, editable DOCX text/notes, visual DOCX images, ZIP files, reordered PPTX slide count/order and generated image-based decks. Local service-worker test covered version 1.0 to 1.1 (close all clients then reopen) and a simulated next release (update notification, apply, reload, offline). The CDN was tested via a local mirror with matching bytes; live CDN and real-device iOS/Android tests remain separate.
+
+## 3.1.0 — 2027-01-02
+- Curated role-based utility collections, discovery recommendations, comparison and workflow recipes.
+- 198 actual high-resolution screenshots; per-utility catalog release notes.
+- Explicit opt-in My utilities and migration review; no seeded entries.
+- Optional genuine community review submission; shared approved snapshot and manual moderation.
+- Opaque startup and welcome, branded notification badge, broader compound Assistant navigation.
+- Additional 66-listing and 396 multi-intent regression coverage.
+
+- Assistant voice capture and short audio-file input using local English Whisper; editable, explicitly submitted transcript and copy-answer action.
+- Microphone permission/close/cancel cleanup and regression gate for real audio recognition plus simulated microphone capture. No direct GitHub repository/archive navigation from the app.
+
+
+### 3.1.0 final production refinements
+- Search metadata uses the product name, 66 utilities, canonical URL, web application schema and Open Graph site name; Google chooses its displayed title/snippet and recrawls asynchronously.
+- All visible developer credits link directly to the verified LinkedIn profile with safe new-tab attributes. Assistant developer questions route to About.
+- Stable manifest id, scope and start URL retained. Standalone launch or accepted install persists a same-origin browser marker; installation prompts are suppressed, with explicit restore after uninstall. This is not cross-browser/OS installation enumeration, and cannot control Google external buttons.
+- Search strips common request filler words and reuses catalog aliases across Store and dashboard.
+- SHA-256 verifier accepts a raw hash (any case), a single GNU sha256sum line or BSD-style SHA256 (filename) = digest; rejects invalid input and compares actual bytes.

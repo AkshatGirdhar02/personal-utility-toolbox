@@ -1,6 +1,6 @@
 # Personal Utility Toolbox
 
-Version 3.0.0 · 66 utilities. A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
+Version 3.1.0 · 66 utilities. A privacy-first, installable web application for everyday PDF, image, file, QR/barcode, document and media utilities. The interface and most processing resources are hosted as static assets. No account, application backend or per-conversion API is required.
 
 **Status:** early public beta; real-device iOS testing is pending. Do not rely on it for critical document conversion without checking the output.
 
@@ -131,3 +131,16 @@ All 66 tools now offer contextual practice challenges, with generated example in
 
 ### Version 3.0.0 — Utility Store
 Browse every utility via Store, add what you need to My utilities, and optionally pin it in the hamburger. Adding/removing changes your personal list, not the installed engines. Details show real UI previews, learning actions and device-local reviews. All tools remain available through search and Learning Lab. Smart action center can transfer matching files with confirmation; previews are optional. See the [technical guide](docs/DEVELOPER_GUIDE.md) and [handover](docs/PROJECT_CONTEXT.md).
+
+### Version 3.1.0 — Discovery and trust
+Curated collections, recipe library, side-by-side comparison, smart local discovery, 198 genuine zoomable screenshots, explicit collection consent and migration, anonymous moderated community ratings, stronger Assistant routing, notification badge and opaque onboarding. Review submission is optional and online; ratings are shared only after manual approval. All regular utility processing remains local. See both technical and collaboration guides under docs/.
+
+The Assistant also supports private English voice questions via the existing on-device speech engine. Record or choose a short audio file, review and edit the transcription, then send it. The app provides no direct links to the source repository or release ZIP.
+
+
+### 3.1.0 final production refinements
+- Search metadata uses the product name, 66 utilities, canonical URL, web application schema and Open Graph site name; Google chooses its displayed title/snippet and recrawls asynchronously.
+- All visible developer credits link directly to the verified LinkedIn profile with safe new-tab attributes. Assistant developer questions route to About.
+- Stable manifest id, scope and start URL retained. Standalone launch or accepted install persists a same-origin browser marker; installation prompts are suppressed, with explicit restore after uninstall. This is not cross-browser/OS installation enumeration, and cannot control Google external buttons.
+- Search strips common request filler words and reuses catalog aliases across Store and dashboard.
+- SHA-256 verifier accepts a raw hash (any case), a single GNU sha256sum line or BSD-style SHA256 (filename) = digest; rejects invalid input and compares actual bytes.
